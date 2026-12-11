@@ -1,59 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GIA Cafeteria Account Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Prepaid cafeteria accounts for Georgetown International Academy: families top up
+a student's balance, counter staff scan a badge and sell, and GIA and the vendor
+see balances, sales and parent emails. Built by GoDigital. Requirements are in the
+BRD (v1.1) and the clickable prototype.
 
-## About Laravel
+**Stack:** Laravel 12, PHP 8.2+, MySQL in production (SQLite for local dev and tests).
+Plain CSS in `public/css/app.css`, so there is no Node build step on the server.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Roles
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Role | Signs in with | Area |
+|---|---|---|
+| GIA Super Admin | email + password + 6-digit email code | `/admin` |
+| Health Clinic (optional in MVP) | email + password + code | `/clinic`, no money shown |
+| Vendor Manager | email + password + code | `/vendor` |
+| Counter Staff | name + 4-digit PIN on the counter device | `/counter` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Parents don't sign in in phase 1. They receive email only.
 
-## Learning Laravel
+## Key rules in the data model
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Family ID** is `FAMILYNAME-F##` (e.g. `PERSAUD-F01`). The number is unique
+  across all families, so a code is never reused under another surname
+  (`App\Support\FamilyCode`, `App\Rules\ValidFamilyCode`).
+- **Ledger** (`ledger_entries`) is append-only and stores signed whole G$.
+  Mistakes are fixed with a void or adjustment row. `students.balance` is a cache
+  updated in the same transaction and is not mass-assignable.
+- **Audit log** records sign-ins now; record changes will be logged as screens are added.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Local setup
 
-## Laravel Sponsors
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Demo logins (seeded, never in production): `admin@example.test`,
+`clinic@example.test`, `manager@example.test`, password `password`. The 6-digit
+code is written to `storage/logs/laravel.log` because `MAIL_MAILER=log`.
+Counter staff: pick Anita or Ravi at `/counter/login`, PIN `1234`.
 
-### Premium Partners
+## Deploying on Laravel Cloud
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. In Laravel Cloud, **New application**, connect GitHub and pick this repo.
+2. Add a **MySQL database** to the environment (it fills in the `DB_*` settings).
+3. Set the mail settings for `cafeteria@giagy.com` in the environment variables.
+4. Turn on **deploy on push**, and set the deploy command to `php artisan migrate --force`.
+5. Add `cafeteria.giagy.com` as a custom domain when ready, then add the DNS record it gives you.
 
-## Contributing
+## Tests
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+vendor/bin/pint --test
+```
