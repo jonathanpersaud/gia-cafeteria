@@ -49,6 +49,14 @@ class StaffLoginController extends Controller
         if (! $user || ! $user->is_active || $user->role->usesPin()
             || ! $user->password || ! Hash::check($credentials['password'], $user->password)) {
             RateLimiter::hit($key);
+            AuditLog::create([
+                'user_id' => null,
+                'action' => 'auth.login_failed',
+                'subject_type' => $user?->getMorphClass(),
+                'subject_id' => $user?->id,
+                'changes' => ['email' => mb_substr(strtolower($credentials['email']), 0, 255)],
+                'ip_address' => $request->ip(),
+            ]);
 
             throw ValidationException::withMessages(['email' => 'These details do not match our records.']);
         }
@@ -93,6 +101,12 @@ class StaffLoginController extends Controller
 
         if (! Hash::check($request->input('code'), $pending['code'])) {
             $pending['attempts']++;
+            AuditLog::create([
+                'action' => 'auth.code_failed',
+                'subject_type' => (new User)->getMorphClass(),
+                'subject_id' => $pending['user_id'],
+                'ip_address' => $request->ip(),
+            ]);
 
             if ($pending['attempts'] >= self::MAX_CODE_ATTEMPTS) {
                 $request->session()->forget('login.pending');

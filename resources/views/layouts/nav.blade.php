@@ -4,8 +4,8 @@
     $items = match ($role) {
         Role::SuperAdmin => [
             ['Dashboard', 'admin.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
-            ['Barcode labels', null], ['Vendors & users', null], ['Transactions', null],
-            ['Parent messages', null], ['Settings', null], ['Audit log', null],
+            ['Barcode labels', null], ['Vendors & users', 'admin.users.index'], ['Transactions', null],
+            ['Parent messages', null], ['Settings', null], ['Access log', 'admin.access-log'], ['Audit log', null],
         ],
         Role::HealthClinic => [
             ['Dashboard', 'clinic.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],

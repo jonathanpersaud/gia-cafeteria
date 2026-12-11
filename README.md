@@ -19,6 +19,19 @@ Plain CSS in `public/css/app.css`, so there is no Node build step on the server.
 
 Parents don't sign in in phase 1. They receive email only.
 
+## Your first Super Admin account
+
+No password is stored in the code. On a server (Laravel Cloud: environment → **Commands**), run:
+
+```bash
+php artisan gia:create-admin you@yourdomain.com --name="Your Name"
+```
+
+It prints a one-time temporary password. Sign in with it and you'll be asked to
+choose your own. Running it again for the same email issues a new temporary
+password (useful if you're locked out). After that, add everyone else from
+**Vendors & users** in the app.
+
 ## Key rules in the data model
 
 - **Family ID** is `FAMILYNAME-F##` (e.g. `PERSAUD-F01`). The number is unique
@@ -37,7 +50,13 @@ Parents don't sign in in phase 1. They receive email only.
   `parent_messages` (a failed send is logged unsent, never undoes the money).
   Top-up receipts, low-balance alerts (once, when a child first drops below the
   alert level) and negative-balance alerts.
-- **Audit log** records sign-ins and every ledger posting.
+- **Audit log** records sign-ins, failed sign-in attempts (password, code, PIN),
+  password changes and resets, staff account changes and every ledger posting.
+  The Super Admin sees the access-related part under **Access log**.
+- **Staff accounts**: only the Super Admin adds or changes them. Email-based staff get a
+  temporary password and must change it at first sign-in; they can also use
+  "Forgot password?" (60-minute email link). Counter staff use a PIN set by GIA.
+  The last active Super Admin can't be deactivated, and nobody can deactivate themselves.
 
 ## Local setup
 
