@@ -1,0 +1,106 @@
+/* GIA Cafeteria: light theme in the GIA logo colours.
+   Plain CSS so the app runs on shared hosting without a Node build step. */
+:root {
+    --navy: #0D384C;
+    --slate: #4D6173;
+    --mist: #9BB2B9;
+    --green: #5F8C1B;
+    --red: #701D20;
+    --bg: #F4F7F8;
+    --surface: #FFFFFF;
+    --line: #DCE4E7;
+    --text: #1C2B33;
+    --muted: #5D6F7B;
+    --radius: 10px;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-head: 'Poppins', var(--font-body);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font-body); color: var(--text); background: var(--bg); line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-head); color: var(--navy); line-height: 1.2; }
+h1 { font-size: 1.6rem; margin: 0 0 1.25rem; }
+a { color: var(--navy); }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Brand mark */
+.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+.brand--stacked { margin-bottom: 1.5rem; }
+.brand__mark {
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px;
+    background: var(--navy); color: #fff; font-family: var(--font-head); font-weight: 700;
+}
+.brand__name { font-family: var(--font-head); font-weight: 600; color: var(--navy); font-size: 1.1rem; }
+.brand__school { font-size: .8rem; color: var(--muted); }
+
+/* Top bar with the four-colour stripe */
+.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .75rem 1.25rem; background: var(--surface); position: relative;
+}
+.topbar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: linear-gradient(90deg, var(--navy) 0 25%, var(--slate) 25% 50%, var(--green) 50% 75%, var(--red) 75%);
+}
+.topbar__role { font-size: .85rem; color: var(--slate); font-weight: 500; }
+
+/* Layout */
+.shell { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 60px); }
+.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 1rem .75rem; display: flex; flex-direction: column; }
+.content { padding: 1.75rem 2rem; }
+.nav { list-style: none; margin: 0; padding: 0; flex: 1; }
+.nav__link { display: block; padding: .5rem .75rem; border-radius: 8px; text-decoration: none; color: var(--text); font-weight: 500; }
+.nav__link:hover { background: var(--bg); }
+.nav__link.is-active { background: #E3ECEF; color: var(--navy); }
+.nav__link.is-disabled { color: var(--mist); }
+.nav__link small { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; margin-left: .25rem; }
+.sidebar__user { display: flex; gap: .6rem; align-items: center; border-top: 1px solid var(--line); padding-top: .75rem; }
+.sidebar__name { font-weight: 600; font-size: .9rem; }
+.avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--mist); color: var(--navy); font-weight: 600; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.stat__label { font-size: .85rem; color: var(--muted); }
+.stat__value { font-family: var(--font-head); font-size: 1.5rem; font-weight: 600; color: var(--text); }
+.stat--navy .stat__value { color: var(--navy); }
+.stat--green .stat__value { color: var(--green); }
+.stat--red .stat__value { color: var(--red); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+
+/* Forms and buttons */
+.form { display: grid; gap: .9rem; }
+.form label { display: grid; gap: .3rem; font-weight: 500; font-size: .9rem; }
+.form input[type=email], .form input[type=password], .form input[type=text] {
+    font: inherit; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+.form input:focus { outline: 2px solid var(--mist); border-color: var(--navy); }
+.form .checkbox { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.code-input { letter-spacing: .4em; font-size: 1.25rem; text-align: center; }
+.btn { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: .7rem 1rem; cursor: pointer; }
+.btn--primary { background: var(--navy); color: #fff; }
+.btn--primary:hover { background: #0a2c3c; }
+.link { background: none; border: 0; padding: 0; color: var(--slate); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; }
+.error { color: var(--red); font-size: .85rem; margin: -.4rem 0 0; }
+
+/* Guest pages */
+body.guest { display: grid; place-items: center; min-height: 100vh; padding: 1rem;
+    background: linear-gradient(180deg, #EAF0F2, var(--bg)); }
+.auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 2rem; box-shadow: 0 10px 30px rgba(13, 56, 76, .08); }
+.auth-card h1 { font-size: 1.35rem; margin-bottom: .25rem; }
+.auth-switch { margin-top: 1.25rem; font-size: .9rem; color: var(--muted); }
+.staff-picker { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; }
+.staff-picker__option { display: block !important; }
+.staff-picker__option input { position: absolute; opacity: 0; }
+.staff-picker__option span { display: block; text-align: center; padding: .75rem .5rem; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.staff-picker__option input:checked + span { background: var(--navy); color: #fff; border-color: var(--navy); }
+.staff-picker__option input:focus-visible + span { outline: 2px solid var(--mist); }
+
+@media (max-width: 760px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
+    .content { padding: 1.25rem; }
+}
