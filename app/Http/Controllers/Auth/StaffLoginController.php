@@ -67,7 +67,18 @@ class StaffLoginController extends Controller
 
         $user->notify(new LoginCodeNotification($code));
 
+        // Dev/staging only: when mail goes to the log, show the code on screen so
+        // testers can sign in. Never in production, never with a real mailer.
+        if (self::showsCodeOnScreen()) {
+            $request->session()->flash('login.dev_code', $code);
+        }
+
         return redirect()->route('login.code');
+    }
+
+    public static function showsCodeOnScreen(): bool
+    {
+        return ! app()->isProduction() && in_array(config('mail.default'), ['log', 'array'], true);
     }
 
     public function showCode(Request $request): View|RedirectResponse

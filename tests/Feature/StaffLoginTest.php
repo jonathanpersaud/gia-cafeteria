@@ -121,4 +121,24 @@ class StaffLoginTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertSessionHasErrors(['email' => 'Too many attempts. Try again in 60 seconds.']);
     }
+
+    public function test_code_is_shown_on_screen_only_outside_production_with_log_mail(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        config(['mail.default' => 'log']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHas('login.dev_code');
+        $this->get('/login/code')->assertSee('Test environment: your code is');
+
+        $this->app['env'] = 'production';
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionMissing('login.dev_code');
+
+        $this->app['env'] = 'staging';
+        config(['mail.default' => 'smtp']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionMissing('login.dev_code');
+    }
 }
