@@ -11,7 +11,7 @@
             ['Dashboard', 'clinic.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
         ],
         Role::VendorManager => [
-            ['Dashboard', 'vendor.dashboard'], ['Top-ups', null], ['Sibling transfer', null], ['Holds', null],
+            ['Dashboard', 'vendor.dashboard'], ['Top-ups', 'vendor.top-ups.create'], ['Sibling transfer', null], ['Holds', null],
             ['Cash-up', null], ['Voids', null], ['Reports', null], ['Quick-sale buttons', null],
             ['Students', null], ['Families', null], ['Parent messages', null],
         ],
@@ -24,7 +24,7 @@
     @foreach ($items as [$label, $route])
         <li>
             @if ($route)
-                <a href="{{ route($route) }}" @class(['nav__link', 'is-active' => request()->routeIs($route)])>{{ $label }}</a>
+                <a href="{{ route($route) }}" @class(['nav__link', 'is-active' => request()->routeIs(substr_count($route, '.') > 1 ? \Illuminate\Support\Str::beforeLast($route, '.').'.*' : $route)])>{{ $label }}</a>
             @else
                 <span class="nav__link is-disabled">{{ $label }} <small>soon</small></span>
             @endif

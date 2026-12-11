@@ -27,7 +27,17 @@ Parents don't sign in in phase 1. They receive email only.
 - **Ledger** (`ledger_entries`) is append-only and stores signed whole G$.
   Mistakes are fixed with a void or adjustment row. `students.balance` is a cache
   updated in the same transaction and is not mass-assignable.
-- **Audit log** records sign-ins now; record changes will be logged as screens are added.
+- **All balance changes go through `App\Services\LedgerService`**: top-ups
+  (split across siblings, `TU-` receipts), counter sales (siblings in one
+  all-or-nothing sale; held accounts refused; balances may go negative), voids
+  (once per sale) and sibling transfers (`TR-`, parent's request required). Each
+  call locks the students in id order inside one transaction.
+  `php artisan ledger:verify` checks every cached balance against the ledger.
+- **Parent emails** go through `App\Services\ParentNotifier` and are logged in
+  `parent_messages` (a failed send is logged unsent, never undoes the money).
+  Top-up receipts, low-balance alerts (once, when a child first drops below the
+  alert level) and negative-balance alerts.
+- **Audit log** records sign-ins and every ledger posting.
 
 ## Local setup
 

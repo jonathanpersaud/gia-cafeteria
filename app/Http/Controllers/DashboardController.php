@@ -37,11 +37,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function counter(): View
-    {
-        return view('dashboards.counter');
-    }
-
     private function recordStats(): array
     {
         return [

@@ -22,6 +22,11 @@ class Vendor extends Model
         return $this->hasMany(Counter::class);
     }
 
+    public function quickSaleItems(): HasMany
+    {
+        return $this->hasMany(QuickSaleItem::class)->where('is_active', true)->orderBy('sort_order');
+    }
+
     public function staff(): HasMany
     {
         return $this->hasMany(User::class);
