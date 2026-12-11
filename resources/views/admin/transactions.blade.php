@@ -22,10 +22,10 @@
     </form>
 
     <div class="stats">
-        <x-stat label="Top-ups" :value="$totals['top_up']['total'] ?? 0" money tone="green" />
-        <x-stat label="Sales (after voids)" :value="-(($totals['sale']['total'] ?? 0) + ($totals['void']['total'] ?? 0))" money tone="navy" />
-        <x-stat label="Purchases" :value="$totals['sale']['count'] ?? 0" />
-        <x-stat label="Voids" :value="$totals['void']['count'] ?? 0" />
+        <x-kpi label="Top-ups" :value="$totals['top_up']['total'] ?? 0" money tone="" />
+        <x-kpi label="Sales (after voids)" :value="-(($totals['sale']['total'] ?? 0) + ($totals['void']['total'] ?? 0))" money tone="brandk" />
+        <x-kpi label="Purchases" :value="$totals['sale']['count'] ?? 0" />
+        <x-kpi label="Voids" :value="$totals['void']['count'] ?? 0" />
     </div>
 
     <div class="panel table-wrap">

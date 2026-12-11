@@ -1,39 +1,55 @@
 @php
     use App\Enums\Role;
-    // Menu items mirror the prototype.
+    // Menu items and order mirror the prototype. A screen whose route doesn't exist yet shows as "soon".
     $items = match ($role) {
         Role::SuperAdmin => [
-            ['Dashboard', 'admin.dashboard'], ['Students', 'students.index'], ['Families', 'families.index'], ['Bulk upload', 'bulk.index'],
-            ['Barcode labels', 'labels.index'], ['Vendors & users', 'admin.users.index'], ['Transactions', 'transactions.index'],
-            ['Parent messages', 'messages.index'], ['Settings', 'settings.edit'], ['Access log', 'admin.access-log'], ['Audit log', 'audit-log'],
+            ['Dashboard', 'dashboard', 'admin.dashboard'],
+            ['Students', 'students', 'students.index'],
+            ['Families', 'families', 'families.index'],
+            ['Bulk upload', 'upload', 'bulk.index'],
+            ['Barcode labels', 'labels', 'labels.index'],
+            ['Vendors & users', 'vendors', 'admin.users.index'],
+            ['Transactions', 'ledger', 'transactions.index'],
+            ['Parent messages', 'mail', 'messages.index'],
+            ['Settings', 'settings', 'settings.edit'],
+            ['Access log', 'audit', 'admin.access-log'],
+            ['Audit log', 'audit', 'audit-log'],
         ],
         Role::HealthClinic => [
-            ['Dashboard', 'clinic.dashboard'], ['Students', 'students.index'], ['Families', 'families.index'], ['Bulk upload', 'bulk.index'],
+            ['Overview', 'dashboard', 'clinic.dashboard'],
+            ['Students & allergies', 'students', 'students.index'],
+            ['Families', 'families', 'families.index'],
+            ['Bulk upload', 'upload', 'bulk.index'],
         ],
         Role::VendorManager => [
-            ['Dashboard', 'vendor.dashboard'], ['Top-ups', 'vendor.top-ups.create'], ['Sibling transfer', 'vendor.transfer.create'], ['Holds', 'vendor.holds.index'],
-            ['Cash-up', 'vendor.cash-up.show'], ['Voids', 'vendor.voids.index'], ['Reports', 'vendor.reports.index'], ['Quick-sale buttons', 'vendor.quick-sale.index'],
-            ['Students', 'students.index'], ['Families', 'families.index'], ['Parent messages', 'messages.index'],
+            ['Dashboard', 'dashboard', 'vendor.dashboard'],
+            ['Top-up', 'topup', 'vendor.top-ups.create'],
+            ['Sibling transfer', 'transfer', 'vendor.transfer.create'],
+            ['Parent messages', 'mail', 'messages.index'],
+            ['Holds & negatives', 'holds', 'vendor.holds.index'],
+            ['Cash-up', 'cashup', 'vendor.cash-up.show'],
+            ['Void approvals', 'voids', 'vendor.voids.index'],
+            ['Reports', 'reports', 'vendor.reports.index'],
+            ['Quick-sale items', 'items', 'vendor.quick-sale.index'],
+            ['Student lookup', 'lookup', 'students.index'],
+            ['Families', 'families', 'families.index'],
         ],
         Role::CounterStaff => [
-            ['Counter', 'counter.home'], ['Today\'s sales', 'counter.recent'],
+            ['Counter', 'counter', 'counter.home'],
+            ["Today's sales", 'ledger', 'counter.recent'],
         ],
     };
-    // students.index lights up on every students.* page; admin.dashboard only on itself.
+    // students.index lights up on every students.* page; dashboards only on themselves.
     $areaPattern = function (string $route) {
         $prefix = \Illuminate\Support\Str::beforeLast($route, '.');
 
         return $prefix === $route || in_array($prefix, ['admin', 'vendor', 'clinic', 'counter'], true) ? $route : $prefix.'.*';
     };
 @endphp
-<ul class="nav">
-    @foreach ($items as [$label, $route])
-        <li>
-            @if ($route)
-                <a href="{{ route($route) }}" @class(['nav__link', 'is-active' => request()->routeIs($areaPattern($route))])>{{ $label }}</a>
-            @else
-                <span class="nav__link is-disabled">{{ $label }} <small>soon</small></span>
-            @endif
-        </li>
-    @endforeach
-</ul>
+@foreach ($items as [$label, $icon, $route])
+    @if (Route::has($route))
+        <a class="nav" href="{{ route($route) }}" aria-current="{{ request()->routeIs($areaPattern($route)) ? 'page' : 'false' }}"><x-icon :name="$icon" />{{ $label }}</a>
+    @else
+        <span class="nav off" title="Coming soon"><x-icon :name="$icon" />{{ $label }}</span>
+    @endif
+@endforeach

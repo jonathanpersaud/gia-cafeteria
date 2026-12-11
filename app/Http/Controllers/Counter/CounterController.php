@@ -47,6 +47,9 @@ class CounterController extends Controller
             'items' => QuickSaleItem::where('vendor_id', $request->user()->vendor_id)
                 ->where('is_active', true)->orderBy('sort_order')->get(),
             'lastSale' => $request->session()->get('counter.last_sale'),
+            'recent' => $active ? $active->ledgerEntries()->latest('id')->limit(5)->get() : collect(),
+            'shift' => LedgerEntry::where('user_id', $request->user()->id)->where('type', LedgerType::Sale)
+                ->where('created_at', '>=', now()->startOfDay())->selectRaw('count(*) as n, coalesce(-sum(amount), 0) as total')->first(),
         ]);
     }
 

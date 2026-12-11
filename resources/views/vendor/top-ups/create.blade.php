@@ -1,64 +1,101 @@
 @extends('layouts.app')
-@section('title', 'Top-ups')
+@section('title', 'Top-up')
+@section('subtitle', 'Record money received outside the system: cash, POS card, MMG or bank transfer')
 @section('content')
-    @if (! $student)
-        <x-student-search :action="route('vendor.top-ups.create')" :value="request('q')" />
-
-        @if (request()->filled('q'))
-            <div class="panel list">
+    <div class="card">
+        <form method="GET" action="{{ route('vendor.top-ups.create') }}">
+            <label class="f">Find student
+                <input class="i" name="q" value="{{ request('q') }}" placeholder="Name, student ID or family ID, e.g. PERSAUD-F01" autocomplete="off" @if (! $student) autofocus @endif>
+            </label>
+        </form>
+        @if (request()->filled('q') && ! $student)
+            <div class="list" style="margin-top:8px">
                 @forelse ($results as $r)
-                    <a class="list__row" href="{{ route('vendor.top-ups.create', ['student' => $r->id]) }}">
-                        <span><strong>{{ $r->full_name }}</strong> <span class="muted">{{ $r->student_code }} · {{ $r->class_name }}</span></span>
-                        <span class="tag">{{ $r->family->code }}</span>
-                        <span @class(['amount', 'is-negative' => $r->balance < 0])>@money($r->balance)</span>
+                    <a class="mi" href="{{ route('vendor.top-ups.create', ['student' => $r->id]) }}" style="text-decoration:none;color:inherit">
+                        <span class="who2"><x-av :student="$r" /><span><b>{{ $r->full_name }}</b> <span class="small muted">{{ $r->student_code }} · {{ $r->class_name }} · {{ $r->family->code }} · @money($r->balance)</span></span></span>
                     </a>
                 @empty
-                    <p class="muted">No active students match "{{ request('q') }}".</p>
+                    <p class="muted small">No active students match "{{ request('q') }}".</p>
                 @endforelse
             </div>
         @endif
-    @else
-        <p><a href="{{ route('vendor.top-ups.create') }}">← Find another student</a></p>
+    </div>
 
-        <form method="POST" action="{{ route('vendor.top-ups.store') }}" class="panel form">
+    @if ($student)
+        @php($kids = $student->family->students)
+        <form method="POST" action="{{ route('vendor.top-ups.store') }}" class="card" style="margin-top:16px" id="tuForm">
             @csrf
-            <h2>{{ $student->family->code }} <span class="muted">· {{ $student->family->guardians->pluck('name')->implode(', ') }}</span></h2>
-            <p class="muted">Enter an amount for one child, or split the payment across siblings.</p>
-
-            @error('amounts')<p class="error">{{ $message }}</p>@enderror
-
-            <table class="table">
-                <thead><tr><th>Child</th><th>Class</th><th class="num">Balance</th><th class="num">Top-up (G$)</th></tr></thead>
-                <tbody>
-                @foreach ($student->family->students as $child)
-                    <tr @class(['is-selected' => $child->is($student)])>
-                        <td><strong>{{ $child->full_name }}</strong> <span class="muted">{{ $child->student_code }}</span>
-                            @if ($child->isOnHold())<span class="tag tag--red">On hold</span>@endif</td>
-                        <td>{{ $child->class_name }}</td>
-                        <td @class(['num', 'is-negative' => $child->balance < 0])>@money($child->balance)</td>
-                        <td class="num">
-                            <input type="number" name="amounts[{{ $child->id }}]" min="0" step="1" inputmode="numeric"
-                                   value="{{ old("amounts.{$child->id}") }}" aria-label="Top-up for {{ $child->first_name }}" class="input-amount">
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-
-            <div class="form-row">
-                <label>Payment method
-                    <select name="method" required>
+            <div class="row" style="justify-content:space-between">
+                <span class="who2"><x-av :student="$student" /><span><b>{{ $student->full_name }}</b><br><span class="small muted">{{ $student->student_code }} · {{ $student->class_name }} · Family {{ $student->family->code }} · balance @money($student->balance)</span></span></span>
+                <a class="btn ghost" href="{{ route('vendor.top-ups.create') }}">Change student</a>
+            </div>
+            @if ($kids->count() > 1)
+                <div class="chips" style="margin:14px 0">
+                    <button type="button" class="chip" data-split="0" aria-pressed="false">Just {{ $student->first_name }}</button>
+                    <button type="button" class="chip" data-split="1" aria-pressed="true">Split across {{ $kids->count() }} siblings</button>
+                </div>
+            @endif
+            @error('amounts')<p class="notice err">{{ $message }}</p>@enderror
+            <div class="grid g3" style="margin-top:14px">
+                <label class="f">Total received (GYD)<input class="i" type="number" id="tuTotal" min="0" step="1" inputmode="numeric" value="{{ old('total') }}" name="total"></label>
+                <label class="f">Payment method
+                    <select class="i" name="method" required>
                         @foreach ($methods as $m)
                             <option value="{{ $m->value }}" @selected(old('method') === $m->value)>{{ $m->label() }}</option>
                         @endforeach
                     </select>
                 </label>
-                <label>Note (optional)
-                    <input type="text" name="note" maxlength="255" value="{{ old('note') }}" placeholder="e.g. bank ref or who paid">
-                </label>
+                <label class="f">Reference (optional)<input class="i" name="note" maxlength="255" value="{{ old('note') }}" placeholder="Receipt book no."></label>
             </div>
-
-            <button type="submit" class="btn btn--primary">Record top-up</button>
+            <div style="margin-top:16px" id="allocBox">
+                <div class="row" style="justify-content:space-between"><h3>Allocate to each child</h3><button type="button" class="btn" id="tuEqual">Split equally</button></div>
+                <table style="margin-top:8px"><tbody>
+                    @foreach ($kids as $child)
+                        <tr data-kid="{{ $child->is($student) ? 'main' : 'sib' }}">
+                            <td>{{ $child->full_name }} @if ($child->isOnHold())<span class="pill p-bad">On hold</span>@endif<br><span class="small muted">now @money($child->balance)</span></td>
+                            <td style="width:180px"><input class="i num" type="number" min="0" step="1" inputmode="numeric" name="amounts[{{ $child->id }}]" value="{{ old("amounts.{$child->id}") }}" aria-label="Amount for {{ $child->first_name }}" data-alloc></td>
+                        </tr>
+                    @endforeach
+                </tbody></table>
+                <p class="row" style="justify-content:space-between;margin-top:10px"><b>Left to allocate</b><b id="tuLeft">G$0</b></p>
+            </div>
+            <button type="submit" class="btn pri confirm" style="margin-top:14px" id="tuSave" disabled>Save top-up</button>
         </form>
     @endif
 @endsection
+@push('scripts')
+<script>
+(() => {
+    const form = document.getElementById('tuForm'); if (!form) return;
+    const total = document.getElementById('tuTotal'), left = document.getElementById('tuLeft'), save = document.getElementById('tuSave');
+    const allocs = () => [...form.querySelectorAll('[data-alloc]')].filter(i => !i.closest('tr').hidden);
+    const fmt = n => (n < 0 ? '−' : '') + 'G$' + Math.abs(n).toLocaleString('en-US');
+    const update = () => {
+        const t = +total.value || 0, sum = allocs().reduce((a, i) => a + (+i.value || 0), 0), rest = t - sum;
+        left.textContent = fmt(rest); left.className = rest === 0 ? 'posv' : 'neg';
+        save.disabled = !(t > 0 && rest === 0);
+        save.textContent = t > 0 ? 'Save top-up ' + fmt(t) : 'Save top-up';
+    };
+    const split = on => {
+        form.querySelectorAll('tr[data-kid=sib]').forEach(r => { r.hidden = !on; if (!on) r.querySelector('input').value = ''; });
+        form.querySelectorAll('[data-split]').forEach(c => c.setAttribute('aria-pressed', String((c.dataset.split === '1') === on)));
+        document.getElementById('tuEqual').hidden = !on;
+        if (!on) form.querySelector('tr[data-kid=main] input').value = total.value;
+        update();
+    };
+    form.querySelectorAll('[data-split]').forEach(c => c.addEventListener('click', () => split(c.dataset.split === '1')));
+    document.getElementById('tuEqual').addEventListener('click', () => {
+        const list = allocs(), t = +total.value || 0, each = Math.floor(t / list.length / 100) * 100;
+        list.forEach((i, n) => i.value = n === 0 ? t - each * (list.length - 1) : each);
+        update();
+    });
+    total.addEventListener('input', () => {
+        if (allocs().length === 1) allocs()[0].value = total.value;
+        update();
+    });
+    form.addEventListener('input', e => { if (e.target.matches('[data-alloc]')) update(); });
+    if (!total.value) total.value = allocs().reduce((a, i) => a + (+i.value || 0), 0) || '';
+    update();
+})();
+</script>
+@endpush

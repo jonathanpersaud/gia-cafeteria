@@ -9,8 +9,8 @@
     </form>
 
     <div class="stats">
-        <x-stat label="Sales (after voids)" :value="$salesTotal" money tone="navy" />
-        <x-stat label="Top-ups" :value="$topUpTotal" money tone="green" />
+        <x-kpi label="Sales (after voids)" :value="$salesTotal" money tone="brandk" />
+        <x-kpi label="Top-ups" :value="$topUpTotal" money tone="" />
     </div>
 
     <div class="two-col">

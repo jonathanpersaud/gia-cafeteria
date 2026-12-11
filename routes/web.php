@@ -44,6 +44,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/', [DashboardController::class, 'home'])->name('home');
     Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
+    Route::get('/details/{metric}', [DashboardController::class, 'detail'])
+        ->middleware('role:super_admin,vendor_manager')->name('kpi');
     Route::get('/account/password', [PasswordController::class, 'edit'])->name('password.change');
     Route::put('/account/password', [PasswordController::class, 'update'])->name('password.update');
 

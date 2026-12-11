@@ -1,154 +1,203 @@
 @extends('layouts.app')
 @section('title', 'Counter')
+@section('heading', 'Main counter')
+@section('subtitle'){{ auth()->user()->name }} · {{ auth()->user()->vendor?->name }}@endsection
 @section('content')
-    @if (session('status'))<p class="notice">{{ session('status') }}</p>@endif
-    @error('sale')<p class="notice notice--error">{{ $message }}</p>@enderror
-
-    <form method="POST" action="{{ route('counter.start') }}" class="search">
-        @csrf
-        <input type="text" name="code" placeholder="Scan badge or type student ID" aria-label="Scan badge" autocomplete="off" @if (! $lastSale) autofocus @endif>
-        <button type="submit" class="btn">Find</button>
-    </form>
-
-    @if (! $active)
-        <x-student-search :action="route('counter.home')" :value="request('q')" placeholder="No sticker? Search by name" />
-
-        @if (request()->filled('q'))
-            <div class="panel list">
-                @forelse ($results as $r)
-                    <form method="POST" action="{{ route('counter.start') }}">
-                        @csrf
-                        <input type="hidden" name="student_id" value="{{ $r->id }}">
-                        <button type="submit" class="list__row list__row--button">
-                            <span><strong>{{ $r->full_name }}</strong> <span class="muted">{{ $r->class_name }}</span></span>
-                            <span class="tag">{{ $r->family->code }}</span>
-                        </button>
-                    </form>
-                @empty
-                    <p class="muted">No active students match "{{ request('q') }}".</p>
-                @endforelse
-            </div>
-        @endif
-    @else
-        <div class="counter">
-            <section class="panel counter__student">
-                <div class="student-card">
-                    @include('records.students._photo', ['student' => $active, 'size' => 'lg'])
-                    <div>
-                        <h2>{{ $active->full_name }}</h2>
-                        <div class="muted">{{ $active->student_code }} · {{ $active->class_name }} · <span class="tag">{{ $active->family->code }}</span></div>
-                        <div @class(['balance', 'is-negative' => $active->balance < 0])>@money($active->balance)</div>
-                    </div>
-                </div>
-
-                @if ($active->allergies)
-                    <p class="alert alert--allergy"><strong>Allergy:</strong> {{ $active->allergies }}</p>
-                @endif
-                @if ($active->food_preference)
-                    <p class="alert"><strong>Preference:</strong> {{ $active->food_preference }}</p>
-                @endif
-                @if ($active->isOnHold())
-                    <p class="alert alert--hold"><strong>On hold:</strong> {{ $active->hold_reason }}. No sales until the manager releases it.</p>
-                @endif
-
-                @php($siblings = $family->students->reject(fn ($s) => $s->is($active)))
-                @if ($siblings->isNotEmpty())
-                    <div class="siblings">
-                        <span class="muted">{{ $siblings->count() }} {{ Str::plural('sibling', $siblings->count()) }} · tap a name to add</span>
-                        @foreach ($siblings as $sib)
-                            <form method="POST" action="{{ route('counter.select') }}">
+    @error('sale')<p class="notice err">{{ $message }}</p>@enderror
+    <div class="pos">
+        <div>
+            <div class="card">
+                <label class="f" for="scan">Scan badge</label>
+                <form method="POST" action="{{ route('counter.start') }}" class="scan" style="margin-top:6px">
+                    @csrf
+                    <input class="i" id="scan" name="code" autocomplete="off" placeholder="Scan or type ID, e.g. GIA-1006" @if (! $lastSale) autofocus @endif>
+                    <button class="btn pri" type="submit">Go</button>
+                </form>
+                <form method="GET" action="{{ route('counter.home') }}">
+                    <label class="f" style="margin-top:12px">No sticker? Search by name
+                        <input class="i" name="q" value="{{ request('q') }}" placeholder="e.g. Maya" autocomplete="off">
+                    </label>
+                </form>
+                @if (request()->filled('q') && ! $active)
+                    <div style="margin-top:10px">
+                        @forelse ($results as $r)
+                            <form method="POST" action="{{ route('counter.start') }}">
                                 @csrf
-                                <input type="hidden" name="student_id" value="{{ $sib->id }}">
-                                <button type="submit" @class(['chip', 'chip--in' => array_key_exists($sib->id, $cart->items)])>{{ $sib->first_name }}</button>
+                                <input type="hidden" name="student_id" value="{{ $r->id }}">
+                                <button type="submit" class="mi" style="width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;padding:10px;border:0;border-bottom:1px solid var(--line);background:none">
+                                    <span><b>{{ $r->full_name }}</b> <span class="muted small">{{ $r->class_name }} · {{ $r->student_code }}</span></span>
+                                    <span class="tag">{{ $r->family->code }}</span>
+                                </button>
                             </form>
-                        @endforeach
+                        @empty
+                            <p class="muted small">No active students match "{{ request('q') }}".</p>
+                        @endforelse
                     </div>
                 @endif
+            </div>
 
-                <div class="quick-sale">
+            <div class="card" style="margin-top:16px">
+                @if (! $active)
+                    <p class="muted" style="text-align:center;padding:40px 0">Scan a badge or search to start a sale.</p>
+                @else
+                    <div class="stu">
+                        <x-initials :student="$active" />
+                        <div>
+                            <h2 style="font-size:24px">{{ $active->full_name }}</h2>
+                            <p class="muted" style="margin:4px 0">{{ $active->class_name }} · {{ $active->student_code }}</p>
+                            <div class="bal {{ $active->balance < 0 ? 'neg' : '' }}">@money($active->balance)</div>
+                        </div>
+                    </div>
+                    <div class="grid" style="margin-top:14px;gap:8px">
+                        @if ($active->allergies)<p class="band b-all" style="margin:0"><b>Allergy:</b> {{ $active->allergies }}</p>@endif
+                        @if ($active->food_preference)<p class="band b-pref" style="margin:0"><b>Preference:</b> {{ $active->food_preference }}</p>@endif
+                        @if ($active->isOnHold())<p class="band b-hold" style="margin:0"><b>On hold:</b> {{ $active->hold_reason }}. No sales until the manager releases it.</p>@endif
+                    </div>
+                    @php($siblings = $family->students->reject(fn ($s) => $s->is($active)))
+                    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+                        <div class="row" style="justify-content:space-between">
+                            <span><b>Family {{ $family->code }}</b><br><span class="small muted">{{ $siblings->count() ? $siblings->count().' '.Str::plural('sibling', $siblings->count()).' · tap a name to add' : 'No siblings' }}</span></span>
+                            <button type="button" class="btn" data-open="famModal">View family details</button>
+                        </div>
+                        @if ($siblings->isNotEmpty())
+                            <div class="chips" style="margin-top:10px">
+                                @foreach ($siblings as $sib)
+                                    <form method="POST" action="{{ route('counter.select') }}" class="inline">
+                                        @csrf
+                                        <input type="hidden" name="student_id" value="{{ $sib->id }}">
+                                        <button type="submit" class="chip sib" aria-pressed="{{ array_key_exists($sib->id, $cart->items) ? 'true' : 'false' }}" aria-label="Add {{ $sib->first_name }} to this sale">{{ $sib->first_name }}</button>
+                                    </form>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                    @if ($recent->isNotEmpty())
+                        <h3 style="margin-top:14px">Recent</h3>
+                        <table><tbody>
+                            @foreach ($recent as $e)
+                                <tr><td class="small">{{ $e->created_at->format('j M g:i A') }}</td><td class="small">{{ $e->activityLabel() }}</td><td class="num small {{ $e->amount > 0 ? 'posv' : '' }}">@money(abs($e->amount))</td></tr>
+                            @endforeach
+                        </tbody></table>
+                    @endif
+                @endif
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3>Quick sale</h3>
+                <div class="qgrid" style="margin-top:10px">
                     @foreach ($items as $item)
                         <form method="POST" action="{{ route('counter.add') }}">
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $item->id }}">
-                            <button type="submit" class="quick-sale__btn" @disabled($active->isOnHold())>
-                                {{ $item->label }}<small>@money($item->price)</small>
-                            </button>
+                            <button type="submit" class="qbtn" style="width:100%" @disabled(! $active || $active->isOnHold())>{{ $item->label }}<small>@money($item->price)</small></button>
                         </form>
                     @endforeach
                 </div>
-
-                <form method="POST" action="{{ route('counter.add') }}" class="custom-amount">
+                <h3 style="margin-top:14px">Custom amount</h3>
+                <form method="POST" action="{{ route('counter.add') }}" id="customForm">
                     @csrf
-                    <input type="text" name="label" placeholder="Item (optional)" maxlength="40" aria-label="Item">
-                    <input type="number" name="amount" min="1" step="1" inputmode="numeric" placeholder="G$" aria-label="Amount" required>
-                    <button type="submit" class="btn" @disabled($active->isOnHold())>Add</button>
-                </form>
-            </section>
-
-            <section class="panel counter__order">
-                <h2>Order</h2>
-                @if ($students->count() > 1)
-                    <p class="muted">Serving {{ $students->pluck('first_name')->implode(', ') }}</p>
-                @endif
-
-                @foreach ($students as $s)
-                    @php($lines = $cart->items[$s->id] ?? [])
-                    <div @class(['order-group', 'is-active' => $s->is($active)])>
-                        <div class="order-group__head">
-                            <strong>{{ $s->first_name }}</strong>
-                            <span>@money($cart->subtotal($s->id))</span>
-                        </div>
-                        @foreach ($lines as $i => $line)
-                            <form method="POST" action="{{ route('counter.remove') }}" class="order-line">
-                                @csrf
-                                <input type="hidden" name="student_id" value="{{ $s->id }}">
-                                <input type="hidden" name="index" value="{{ $i }}">
-                                <span>{{ $line['item'] }}</span>
-                                <span>@money($line['amount'])</span>
-                                <button type="submit" class="link" aria-label="Remove {{ $line['item'] }}">Remove</button>
-                            </form>
+                    <input type="hidden" name="amount" id="customAmount">
+                    <input type="hidden" name="label" value="Custom">
+                    <div class="row" style="margin:8px 0"><output class="i num" id="customOut" style="flex:1;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:flex-end">G$0</output></div>
+                    <div class="keys">
+                        @foreach (['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'] as $k)
+                            <button type="button" data-key="{{ $k }}" aria-label="{{ $k === '⌫' ? 'Delete' : $k }}" @disabled(! $active || $active->isOnHold())>{{ $k }}</button>
                         @endforeach
-                        @if ($s->balance - $cart->subtotal($s->id) < 0 && $cart->subtotal($s->id) > 0)
-                            <p class="warn">{{ $s->first_name }} will go negative: @money($s->balance - $cart->subtotal($s->id))</p>
-                        @endif
                     </div>
-                @endforeach
+                    <button type="submit" class="btn" id="customAdd" style="width:100%;margin-top:8px" hidden>Add custom amount</button>
+                </form>
 
+                @if ($students->count() > 1)
+                    <p class="small muted" style="margin:12px 0 0">Serving {{ $students->pluck('first_name')->implode(', ') }}</p>
+                @endif
+                @if ($cart->total() > 0)
+                    <ul class="cart" style="margin-top:12px">
+                        @foreach ($students as $s)
+                            @php($lines = $cart->items[$s->id] ?? [])
+                            @continue(empty($lines))
+                            <li style="display:block"><b>{{ $s->first_name }}</b>
+                                <ul class="cart">
+                                    @foreach ($lines as $i => $line)
+                                        <li><span>{{ $line['item'] }}</span><span class="row"><b class="num">@money($line['amount'])</b>
+                                            <form method="POST" action="{{ route('counter.remove') }}" class="inline">@csrf
+                                                <input type="hidden" name="student_id" value="{{ $s->id }}"><input type="hidden" name="index" value="{{ $i }}">
+                                                <button type="submit" class="btn ghost" aria-label="Remove {{ $line['item'] }} for {{ $s->first_name }}">✕</button>
+                                            </form></span></li>
+                                    @endforeach
+                                </ul>
+                                @php($after = $s->balance - $cart->subtotal($s->id))
+                                @if ($after < 0)<p class="band b-all" style="margin:6px 0">{{ $s->first_name }} will go to @money($after). Sale allowed; parent will be notified.</p>@endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
                 <form method="POST" action="{{ route('counter.confirm') }}">
                     @csrf
-                    <button type="submit" class="btn btn--primary btn--block" @disabled($cart->total() === 0)>
-                        Confirm @money($cart->total()){{ $cart->childCount() > 1 ? ' for '.$cart->childCount().' children' : '' }}
+                    <button type="submit" class="btn pri confirm" style="margin-top:12px" @disabled($cart->total() === 0)>
+                        {{ $cart->total() ? 'Confirm '.\App\Support\Money::format($cart->total()).($cart->childCount() > 1 ? ' for '.$cart->childCount().' children' : '') : 'Confirm sale' }}
                     </button>
                 </form>
-                <form method="POST" action="{{ route('counter.next') }}">
-                    @csrf
-                    <button type="submit" class="link">Cancel sale</button>
-                </form>
-            </section>
+                @if ($active)
+                    <form method="POST" action="{{ route('counter.next') }}" style="text-align:center;margin-top:8px">@csrf<button type="submit" class="link small">Cancel sale</button></form>
+                @endif
+            </div>
+            <div class="card" style="margin-top:16px"><h3>My shift</h3>
+                <p class="row" style="justify-content:space-between"><span>{{ $shift->n }} {{ Str::plural('sale', $shift->n) }} today</span><b>@money($shift->total)</b></p>
+            </div>
+        </div>
+    </div>
+
+    @if ($active && $family)
+        <div class="modalw" id="famModal" hidden role="dialog" aria-modal="true" aria-labelledby="famTitle">
+            <div class="modal">
+                <h2 id="famTitle">Family {{ $family->code }}</h2>
+                <p class="muted small">{{ $family->guardians->pluck('name')->implode(', ') }}</p>
+                <table style="margin-top:10px"><thead><tr><th>Child</th><th>Class</th><th>Allergies / preferences</th><th class="num">Balance</th></tr></thead><tbody>
+                    @foreach ($family->students as $kid)
+                        <tr><td><b>{{ $kid->full_name }}</b></td><td>{{ $kid->class_name }}</td>
+                            <td class="small">{{ collect([$kid->allergies ? 'Allergy: '.$kid->allergies : null, $kid->food_preference])->filter()->implode(' · ') ?: '—' }}</td>
+                            <td class="num {{ $kid->balance < 0 ? 'neg' : '' }}">@money($kid->balance)</td></tr>
+                    @endforeach
+                </tbody></table>
+                <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn pri" data-close>Close</button></div>
+            </div>
         </div>
     @endif
 
     @if ($lastSale)
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sale-done">
-            <div class="modal__box">
-                <h2 id="sale-done">Sale complete</h2>
-                <table class="table">
+        <div class="success" role="dialog" aria-modal="true" aria-labelledby="saleDone">
+            <div class="card">
+                <div class="tick" aria-hidden="true" style="color:#fff;font-size:32px;font-weight:800">✓</div>
+                <h2 id="saleDone">Sale complete</h2>
+                <table style="margin-top:10px"><tbody>
                     @foreach ($lastSale['children'] as $c)
                         <tr><td>{{ $c['name'] }}</td><td class="num">@money($c['total'])</td>
-                            <td @class(['num', 'is-negative' => $c['balance'] < 0])>New balance @money($c['balance'])</td></tr>
+                            <td class="num {{ $c['balance'] < 0 ? 'neg' : '' }}">New balance @money($c['balance'])</td></tr>
                     @endforeach
-                </table>
-                <div class="modal__actions">
-                    <form method="POST" action="{{ route('counter.same') }}">
-                        @csrf
-                        <button type="submit" class="btn">{{ count($lastSale['student_ids']) > 1 ? 'Same students' : 'Same student / sibling' }}</button>
-                    </form>
-                    <form method="POST" action="{{ route('counter.next') }}">
-                        @csrf
-                        <button type="submit" class="btn btn--primary" autofocus>Next student</button>
-                    </form>
+                </tbody></table>
+                <div class="row" style="justify-content:center;gap:8px;margin-top:16px">
+                    <form method="POST" action="{{ route('counter.same') }}">@csrf<button type="submit" class="btn">{{ count($lastSale['student_ids']) > 1 ? 'Same students' : 'Same student / sibling' }}</button></form>
+                    <form method="POST" action="{{ route('counter.next') }}">@csrf<button type="submit" class="btn pri" autofocus>Next student</button></form>
                 </div>
             </div>
         </div>
     @endif
 @endsection
+@push('scripts')
+<script>
+(() => {
+    let v = '';
+    const out = document.getElementById('customOut'), amt = document.getElementById('customAmount'), add = document.getElementById('customAdd');
+    const fmt = n => 'G$' + Number(n || 0).toLocaleString('en-US');
+    document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.key;
+        v = k === '⌫' ? v.slice(0, -1) : (v + k).replace(/^0+/, '').slice(0, 7);
+        out.textContent = fmt(v); amt.value = v; add.hidden = !v;
+    }));
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.open).hidden = false));
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modalw').hidden = true));
+})();
+</script>
+@endpush
