@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Str;
 
 class AuditLog extends Model
 {
@@ -41,11 +42,37 @@ class AuditLog extends Model
         'user.created' => 'Staff account created',
         'user.updated' => 'Staff account changed',
         'vendor.created' => 'Vendor added',
+        'student.created' => 'Student added',
+        'student.updated' => 'Student details changed',
+        'student.notes_updated' => 'Allergies or food notes changed',
+        'student.archived' => 'Student archived',
+        'student.restored' => 'Student restored',
+        'student.deleted' => 'Student deleted',
+        'student.photo_uploaded' => 'Photo uploaded',
+        'student.photo_removed' => 'Photo removed',
+        'student.hold_placed' => 'Account put on hold',
+        'student.hold_released' => 'Hold released',
+        'family.created' => 'Family added',
+        'family.updated' => 'Family details changed',
+        'family.archived' => 'Family archived',
+        'family.restored' => 'Family restored',
+        'family.deleted' => 'Family deleted',
+        'void.requested' => 'Void requested at the counter',
+        'void.approved' => 'Void approved',
+        'void.rejected' => 'Void rejected',
+        'cash_up.closed' => 'Cash-up closed',
+        'quick_sale.created' => 'Quick-sale button added',
+        'quick_sale.updated' => 'Quick-sale button changed',
+        'settings.updated' => 'Settings changed',
+        'message.resent' => 'Parent email resent',
+        'bulk.students_imported' => 'Students imported from CSV',
+        'bulk.photos_uploaded' => 'Photos uploaded in bulk',
+        'labels.marked_issued' => 'Barcode stickers marked as issued',
     ];
 
     public function label(): string
     {
-        return self::LABELS[$this->action] ?? $this->action;
+        return self::LABELS[$this->action] ?? Str::headline(str_replace('.', ' ', $this->action));
     }
 
     public function isFailure(): bool

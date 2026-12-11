@@ -13,6 +13,12 @@ return [
     // Generic sender and the provider's daily sending limit, used to batch weekly summaries.
     'mail_daily_limit' => (int) env('CAFETERIA_MAIL_DAILY_LIMIT', 100),
 
+    // Emails kept free each day for receipts and alerts; weekly summaries use the rest.
+    'mail_reserve' => (int) env('CAFETERIA_MAIL_RESERVE', 30),
+
+    // Send each family a weekly summary (Mondays onwards, batched by surname).
+    'weekly_summaries' => (bool) env('CAFETERIA_WEEKLY_SUMMARIES', true),
+
     // Private disk for student photos. Use an object-storage disk on Laravel Cloud.
     'photo_disk' => env('PHOTO_DISK', 'local'),
 

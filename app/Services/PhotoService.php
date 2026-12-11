@@ -22,7 +22,13 @@ class PhotoService
 
     public function store(Student $student, UploadedFile $file): string
     {
-        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        return $this->storeContents($student, (string) file_get_contents($file->getRealPath()));
+    }
+
+    /** Crop and store raw image bytes (used for photos taken from a ZIP in bulk upload). */
+    public function storeContents(Student $student, string $bytes): string
+    {
+        $source = $bytes === '' ? false : @imagecreatefromstring($bytes);
 
         if (! $source) {
             throw new RuntimeException('That file is not a picture we can read. Use a JPG, PNG or WebP.');

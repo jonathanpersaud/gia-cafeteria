@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Admin\AccessLogController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\LabelController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Auth\CounterLoginController;
@@ -9,7 +13,9 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\Counter\CounterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Records\BulkUploadController;
 use App\Http\Controllers\Records\FamilyController;
+use App\Http\Controllers\Records\ParentMessageController;
 use App\Http\Controllers\Records\StudentController;
 use App\Http\Controllers\Vendor\CashUpController;
 use App\Http\Controllers\Vendor\HoldController;
@@ -69,6 +75,32 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::delete('/students/{student}/photo', [StudentController::class, 'deletePhoto'])->name('students.photo.destroy');
         Route::get('/families', [FamilyController::class, 'index'])->name('families.index');
         Route::get('/families/{family}', [FamilyController::class, 'show'])->name('families.show');
+    });
+
+    // Bulk upload: students CSV (admin), photos (admin and clinic); the controller checks which.
+    Route::middleware('role:super_admin,health_clinic')->prefix('bulk-upload')->name('bulk.')->group(function () {
+        Route::get('/', [BulkUploadController::class, 'index'])->name('index');
+        Route::get('/template.csv', [BulkUploadController::class, 'template'])->name('template');
+        Route::post('/students/preview', [BulkUploadController::class, 'preview'])->name('preview');
+        Route::post('/students/import', [BulkUploadController::class, 'import'])->name('import');
+        Route::post('/students/cancel', [BulkUploadController::class, 'cancel'])->name('cancel');
+        Route::post('/photos', [BulkUploadController::class, 'photos'])->name('photos');
+    });
+
+    Route::middleware('role:super_admin,vendor_manager')->group(function () {
+        Route::get('/messages', [ParentMessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{message}', [ParentMessageController::class, 'show'])->name('messages.show');
+        Route::post('/messages/{message}/resend', [ParentMessageController::class, 'resend'])->middleware('throttle:30,1')->name('messages.resend');
+    });
+
+    Route::middleware('role:super_admin')->group(function () {
+        Route::get('/labels', [LabelController::class, 'index'])->name('labels.index');
+        Route::get('/labels/sheet', [LabelController::class, 'sheet'])->name('labels.sheet');
+        Route::post('/labels/issued', [LabelController::class, 'markIssued'])->name('labels.issued');
+        Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log');
     });
 
     Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function () {

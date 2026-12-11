@@ -250,3 +250,19 @@ a.btn { display: inline-block; text-decoration: none; }
     .form-row--even { grid-template-columns: 1fr; }
     .filters input[type=search] { min-width: 0; width: 100%; }
 }
+
+/* Messages, bulk upload, settings */
+.section { margin-bottom: 1.25rem; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0 0 1rem; font-size: .9rem; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; }
+.email-body { border-top: 1px solid var(--line); padding-top: .75rem; }
+.email-body p { margin: 0 0 .75rem; }
+.two-col--wide { grid-template-columns: 3fr 2fr; }
+.plain-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; font-size: .9rem; }
+.table-wrap--tall { max-height: 60vh; overflow: auto; margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.details-cell { max-width: 28rem; }
+code { font-size: .85em; background: #EEF3F5; padding: .05rem .3rem; border-radius: 4px; }
+@media (max-width: 760px) {
+    .two-col--wide { grid-template-columns: 1fr; }
+}

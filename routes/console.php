@@ -2,8 +2,10 @@
 
 use App\Models\LedgerEntry;
 use App\Models\Student;
+use App\Services\WeeklySummaries;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -29,3 +31,20 @@ Artisan::command('ledger:verify', function () {
 
     return 1;
 })->purpose('Check every student balance against the ledger');
+
+Artisan::command('gia:weekly-summaries {--dry-run : Count what would be sent without sending}', function (WeeklySummaries $summaries) {
+    if (! config('cafeteria.weekly_summaries') && ! $this->option('dry-run')) {
+        $this->warn('Weekly summaries are turned off in Settings.');
+
+        return 0;
+    }
+
+    $result = $summaries->run((bool) $this->option('dry-run'));
+    $verb = $this->option('dry-run') ? 'Would send' : 'Sent';
+    $this->info("{$verb} {$result['emails']} emails to {$result['sent_families']} families (today's budget {$result['budget']}). {$result['remaining']} families left for the next run.");
+
+    return 0;
+})->purpose('Send last week\'s summary to each family, within the daily email limit');
+
+// Runs every morning; each run sends what fits in the day's email budget until every family has had last week's summary.
+Schedule::command('gia:weekly-summaries')->dailyAt('06:30')->timezone(config('app.timezone'))->withoutOverlapping();
