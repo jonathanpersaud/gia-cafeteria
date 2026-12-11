@@ -2,13 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Enums\PaymentMethod;
 use App\Enums\Role;
 use App\Models\Counter;
 use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\LedgerEntry;
+use App\Models\QuickSaleItem;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\LedgerService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -27,6 +31,10 @@ class DatabaseSeeder extends Seeder
 
         $vendor = Vendor::firstOrCreate(['name' => 'Campus Café']);
         Counter::firstOrCreate(['vendor_id' => $vendor->id, 'name' => 'Main counter']);
+
+        foreach ([['Breakfast', 800], ['Lunch', 1500], ['Snack', 300], ['Drink', 200]] as $i => [$label, $price]) {
+            QuickSaleItem::firstOrCreate(['vendor_id' => $vendor->id, 'label' => $label], ['price' => $price, 'sort_order' => $i]);
+        }
 
         $staff = [
             ['GIA Super Admin', 'admin@example.test', Role::SuperAdmin, null],
@@ -62,6 +70,17 @@ class DatabaseSeeder extends Seeder
                 Student::firstOrCreate(['student_code' => $studentCode], [
                     'family_id' => $family->id, 'first_name' => $first, 'last_name' => $surname, 'class_name' => $class,
                 ]);
+            }
+        }
+
+        // Opening balances so the counter has something to sell against (first run only).
+        if (LedgerEntry::count() === 0) {
+            $manager = User::where('email', 'manager@example.test')->first();
+            $opening = ['GIA-1001' => 2400, 'GIA-1002' => 6000, 'GIA-1003' => 9200, 'GIA-1004' => 2500, 'GIA-1005' => 12000];
+
+            foreach ($opening as $code => $amount) {
+                $student = Student::where('student_code', $code)->first();
+                app(LedgerService::class)->topUp([$student->id => $amount], PaymentMethod::Cash, $manager, 'Opening balance');
             }
         }
     }

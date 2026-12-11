@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Auth\CounterLoginController;
 use App\Http\Controllers\Auth\StaffLoginController;
+use App\Http\Controllers\Counter\CounterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Vendor\TopUpController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -29,9 +31,19 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:vendor_manager')->prefix('vendor')->name('vendor.')->group(function () {
         Route::get('/', [DashboardController::class, 'vendor'])->name('dashboard');
+        Route::get('/top-ups', [TopUpController::class, 'create'])->name('top-ups.create');
+        Route::post('/top-ups', [TopUpController::class, 'store'])->name('top-ups.store');
+        Route::get('/top-ups/receipt', [TopUpController::class, 'receipt'])->name('top-ups.receipt');
     });
 
     Route::middleware('role:counter_staff')->prefix('counter')->name('counter.')->group(function () {
-        Route::get('/', [DashboardController::class, 'counter'])->name('home');
+        Route::get('/', [CounterController::class, 'show'])->name('home');
+        Route::post('/start', [CounterController::class, 'start'])->name('start');
+        Route::post('/select', [CounterController::class, 'select'])->name('select');
+        Route::post('/add', [CounterController::class, 'add'])->name('add');
+        Route::post('/remove', [CounterController::class, 'remove'])->name('remove');
+        Route::post('/confirm', [CounterController::class, 'confirm'])->name('confirm');
+        Route::post('/same', [CounterController::class, 'same'])->name('same');
+        Route::post('/next', [CounterController::class, 'next'])->name('next');
     });
 });

@@ -62,6 +62,25 @@ class Student extends Model
         $query->where('status', StudentStatus::Active);
     }
 
+    /** Match a name, student ID (GIA-1017) or family ID (PERSAUD-F01). */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $term = trim($term);
+
+        $query->where(function (Builder $q) use ($term) {
+            $q->where('student_code', $term)
+                ->orWhereHas('family', fn (Builder $f) => $f->where('code', strtoupper($term)));
+
+            // Every word must match the first or last name: "maya pers" finds Maya Persaud only.
+            $q->orWhere(function (Builder $names) use ($term) {
+                foreach (preg_split('/\s+/', $term) as $word) {
+                    $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $word).'%';
+                    $names->where(fn (Builder $n) => $n->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like));
+                }
+            });
+        });
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
