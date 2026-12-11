@@ -11,12 +11,12 @@
             ['Dashboard', 'clinic.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
         ],
         Role::VendorManager => [
-            ['Dashboard', 'vendor.dashboard'], ['Top-ups', 'vendor.top-ups.create'], ['Sibling transfer', null], ['Holds', null],
-            ['Cash-up', null], ['Voids', null], ['Reports', null], ['Quick-sale buttons', null],
+            ['Dashboard', 'vendor.dashboard'], ['Top-ups', 'vendor.top-ups.create'], ['Sibling transfer', 'vendor.transfer.create'], ['Holds', 'vendor.holds.index'],
+            ['Cash-up', 'vendor.cash-up.show'], ['Voids', 'vendor.voids.index'], ['Reports', 'vendor.reports.index'], ['Quick-sale buttons', 'vendor.quick-sale.index'],
             ['Students', null], ['Families', null], ['Parent messages', null],
         ],
         Role::CounterStaff => [
-            ['Counter', 'counter.home'],
+            ['Counter', 'counter.home'], ['Today\'s sales', 'counter.recent'],
         ],
     };
 @endphp
