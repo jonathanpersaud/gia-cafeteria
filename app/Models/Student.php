@@ -81,6 +81,21 @@ class Student extends Model
         });
     }
 
+    /** Next free student ID: GIA-1001, GIA-1002, … */
+    public static function nextCode(): string
+    {
+        $prefix = config('cafeteria.student_code_prefix');
+        $max = static::withTrashed()->where('student_code', 'like', $prefix.'%')->pluck('student_code')
+            ->map(fn ($c) => (int) substr($c, strlen($prefix)))->max() ?? 1000;
+
+        return $prefix.max(1001, $max + 1);
+    }
+
+    public function initials(): string
+    {
+        return mb_strtoupper(mb_substr($this->first_name, 0, 1).mb_substr($this->last_name, 0, 1));
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";

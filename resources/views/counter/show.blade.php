@@ -33,7 +33,7 @@
         <div class="counter">
             <section class="panel counter__student">
                 <div class="student-card">
-                    <span class="avatar avatar--lg" aria-hidden="true">{{ mb_substr($active->first_name, 0, 1) }}{{ mb_substr($active->last_name, 0, 1) }}</span>
+                    @include('records.students._photo', ['student' => $active, 'size' => 'lg'])
                     <div>
                         <h2>{{ $active->full_name }}</h2>
                         <div class="muted">{{ $active->student_code }} · {{ $active->class_name }} · <span class="tag">{{ $active->family->code }}</span></div>
