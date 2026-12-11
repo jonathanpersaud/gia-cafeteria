@@ -3,17 +3,17 @@
     // Menu items mirror the prototype. Screens not built yet are shown as "soon".
     $items = match ($role) {
         Role::SuperAdmin => [
-            ['Dashboard', 'admin.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
+            ['Dashboard', 'admin.dashboard'], ['Students', 'students.index'], ['Families', 'families.index'], ['Bulk upload', null],
             ['Barcode labels', null], ['Vendors & users', 'admin.users.index'], ['Transactions', null],
             ['Parent messages', null], ['Settings', null], ['Access log', 'admin.access-log'], ['Audit log', null],
         ],
         Role::HealthClinic => [
-            ['Dashboard', 'clinic.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
+            ['Dashboard', 'clinic.dashboard'], ['Students', 'students.index'], ['Families', 'families.index'], ['Bulk upload', null],
         ],
         Role::VendorManager => [
             ['Dashboard', 'vendor.dashboard'], ['Top-ups', 'vendor.top-ups.create'], ['Sibling transfer', 'vendor.transfer.create'], ['Holds', 'vendor.holds.index'],
             ['Cash-up', 'vendor.cash-up.show'], ['Voids', 'vendor.voids.index'], ['Reports', 'vendor.reports.index'], ['Quick-sale buttons', 'vendor.quick-sale.index'],
-            ['Students', null], ['Families', null], ['Parent messages', null],
+            ['Students', 'students.index'], ['Families', 'families.index'], ['Parent messages', null],
         ],
         Role::CounterStaff => [
             ['Counter', 'counter.home'], ['Today\'s sales', 'counter.recent'],

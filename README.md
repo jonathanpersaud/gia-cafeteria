@@ -91,6 +91,11 @@ or when a real mailer is set.
 4. Turn on **deploy on push**, and set the deploy command to `php artisan migrate --force`.
 5. Add `cafeteria.giagy.com` as a custom domain when ready, then add the DNS record it gives you.
 
+**Student photos.** Laravel Cloud's own disk is wiped on every deploy, so photos uploaded
+there disappear. Before staff upload real photos, attach an **Object storage** bucket to the
+environment in Laravel Cloud and set `PHOTO_DISK` to the disk name it gives you (usually `s3`).
+Photos are private: they are only served to signed-in staff.
+
 ## Tests
 
 ```bash

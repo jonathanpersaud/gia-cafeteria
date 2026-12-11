@@ -9,6 +9,8 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\Counter\CounterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Records\FamilyController;
+use App\Http\Controllers\Records\StudentController;
 use App\Http\Controllers\Vendor\CashUpController;
 use App\Http\Controllers\Vendor\HoldController;
 use App\Http\Controllers\Vendor\QuickSaleItemController;
@@ -38,6 +40,36 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
     Route::get('/account/password', [PasswordController::class, 'edit'])->name('password.change');
     Route::put('/account/password', [PasswordController::class, 'update'])->name('password.update');
+
+    // Student photos: every signed-in role, including the counter card.
+    Route::get('/students/{student}/photo', [StudentController::class, 'photo'])->name('students.photo');
+
+    // Student and family records. Create/edit/archive/delete: GIA Super Admin only.
+    Route::middleware('role:super_admin')->group(function () {
+        Route::get('/students/create', [StudentController::class, 'create'])->name('students.create');
+        Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+        Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
+        Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+        Route::post('/students/{student}/archive', [StudentController::class, 'archive'])->name('students.archive');
+        Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+        Route::get('/family-code', [StudentController::class, 'suggestFamilyCode'])->name('families.suggest-code');
+        Route::get('/families/create', [FamilyController::class, 'create'])->name('families.create');
+        Route::post('/families', [FamilyController::class, 'store'])->name('families.store');
+        Route::get('/families/{family}/edit', [FamilyController::class, 'edit'])->name('families.edit');
+        Route::put('/families/{family}', [FamilyController::class, 'update'])->name('families.update');
+        Route::post('/families/{family}/archive', [FamilyController::class, 'archive'])->name('families.archive');
+        Route::delete('/families/{family}', [FamilyController::class, 'destroy'])->name('families.destroy');
+    });
+
+    Route::middleware('role:super_admin,health_clinic,vendor_manager')->group(function () {
+        Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+        Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
+        Route::put('/students/{student}/notes', [StudentController::class, 'updateNotes'])->name('students.notes');
+        Route::post('/students/{student}/photo', [StudentController::class, 'uploadPhoto'])->name('students.photo.store');
+        Route::delete('/students/{student}/photo', [StudentController::class, 'deletePhoto'])->name('students.photo.destroy');
+        Route::get('/families', [FamilyController::class, 'index'])->name('families.index');
+        Route::get('/families/{family}', [FamilyController::class, 'show'])->name('families.show');
+    });
 
     Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'admin'])->name('dashboard');
