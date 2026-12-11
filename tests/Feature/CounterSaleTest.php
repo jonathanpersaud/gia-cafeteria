@@ -100,7 +100,7 @@ class CounterSaleTest extends TestCase
 
         // "Same students" keeps both children with an empty order.
         $this->post('/counter/same');
-        $this->get('/counter')->assertSee('Serving Maya, Dev')->assertSee('Confirm G$0');
+        $this->get('/counter')->assertSee('Serving Maya, Dev')->assertSee('Confirm sale');
     }
 
     public function test_remove_line_before_confirming(): void

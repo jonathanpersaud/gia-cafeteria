@@ -50,4 +50,17 @@ class LedgerEntry extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /** One-line description used in activity tables, e.g. "Lunch" or "Top-up · POS card · TU-10003". */
+    public function activityLabel(): string
+    {
+        return match ($this->type) {
+            LedgerType::Sale => $this->item ?: 'Sale',
+            LedgerType::TopUp => implode(' · ', array_filter(['Top-up', $this->method?->label(), $this->reference])),
+            LedgerType::Void => 'Void'.($this->item ? ' · '.$this->item : ''),
+            LedgerType::TransferIn => implode(' · ', array_filter(['Transfer in', $this->reference])),
+            LedgerType::TransferOut => implode(' · ', array_filter(['Transfer out', $this->reference])),
+            LedgerType::Adjustment => 'Adjustment'.($this->note ? ' · '.$this->note : ''),
+        };
+    }
 }

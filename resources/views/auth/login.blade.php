@@ -1,19 +1,20 @@
 @extends('layouts.guest')
 @section('title', 'Sign in')
 @section('content')
-    <h1>Staff sign in</h1>
-    <p class="muted">GIA admin, health clinic and vendor managers.</p>
-    <form method="POST" action="{{ route('login.store') }}" class="form">
+    @php($who = ['admin' => 'GIA Super Admin', 'clinic' => 'GIA Admin / Health clinic', 'vendor' => 'Vendor Manager'][request('as', 'admin')] ?? 'GIA Super Admin')
+    <h2>Sign in</h2>
+    <p class="muted small" style="margin:0">{{ $who }} · {{ request()->getHost() }}</p>
+    <form method="POST" action="{{ route('login.store') }}" class="grid" style="gap:12px">
         @csrf
-        <label>Email
-            <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+        <label class="f">Email
+            <input class="i" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
         </label>
-        @error('email')<p class="error">{{ $message }}</p>@enderror
-        <label>Password
-            <input type="password" name="password" required autocomplete="current-password">
+        <label class="f">Password
+            <input class="i" type="password" name="password" required autocomplete="current-password">
         </label>
-        <label class="checkbox"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
-        <button type="submit" class="btn btn--primary">Continue</button>
+        @error('email')<p class="ferr">{{ $message }}</p>@enderror
+        <label class="row small"><input type="checkbox" name="remember" value="1"> Keep me signed in on this device</label>
+        <button type="submit" class="btn pri confirm" style="min-height:52px;font-size:16px">Continue</button>
     </form>
-    <p class="auth-switch">Counter staff? <a href="{{ route('counter.login') }}">Sign in on the counter</a></p>
+    <p class="small muted" style="margin:0;text-align:center">We'll email you a 6-digit code to finish signing in.</p>
 @endsection

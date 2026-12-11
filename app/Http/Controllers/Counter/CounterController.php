@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Counter;
 
+use App\Enums\LedgerType;
 use App\Exceptions\LedgerException;
 use App\Http\Controllers\Controller;
 use App\Models\Counter;
+use App\Models\LedgerEntry;
 use App\Models\QuickSaleItem;
 use App\Models\Student;
 use App\Services\LedgerService;
@@ -43,6 +45,9 @@ class CounterController extends Controller
             'items' => QuickSaleItem::where('vendor_id', $request->user()->vendor_id)
                 ->where('is_active', true)->orderBy('sort_order')->get(),
             'lastSale' => $request->session()->get('counter.last_sale'),
+            'recent' => $active ? $active->ledgerEntries()->latest('id')->limit(5)->get() : collect(),
+            'shift' => LedgerEntry::where('user_id', $request->user()->id)->where('type', LedgerType::Sale)
+                ->where('created_at', '>=', now()->startOfDay())->selectRaw('count(*) as n, coalesce(-sum(amount), 0) as total')->first(),
         ]);
     }
 
