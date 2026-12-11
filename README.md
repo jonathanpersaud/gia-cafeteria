@@ -54,6 +54,16 @@ Demo logins (seeded, never in production): `admin@example.test`,
 code is written to `storage/logs/laravel.log` because `MAIL_MAILER=log`.
 Counter staff: pick Anita or Ravi at `/counter/login`, PIN `1234`.
 
+## Branches and environments
+
+- `develop` deploys to the **dev** environment on Laravel Cloud (test data, `APP_ENV=staging`).
+  Feature pull requests target `develop`.
+- `main` will deploy to **production** once GIA is ready. Merge `develop` into `main` to release.
+
+On the dev environment `MAIL_MAILER=log`, so the 6-digit sign-in code is shown on
+the code screen instead of emailed. This never happens when `APP_ENV=production`
+or when a real mailer is set.
+
 ## Deploying on Laravel Cloud
 
 1. In Laravel Cloud, **New application**, connect GitHub and pick this repo.

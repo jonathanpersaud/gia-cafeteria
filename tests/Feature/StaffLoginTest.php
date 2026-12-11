@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Models\User;
 use App\Notifications\LoginCodeNotification;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -120,5 +121,30 @@ class StaffLoginTest extends TestCase
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertSessionHasErrors(['email' => 'Too many attempts. Try again in 60 seconds.']);
+    }
+
+    public function test_code_is_shown_on_screen_only_outside_production_with_log_mail(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        config(['mail.default' => 'log']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHas('login.dev_code');
+        $this->get('/login/code')->assertSee('Test environment: your code is');
+
+        // Leaving the 'testing' env turns CSRF checks back on; switch them off so the requests really run.
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $this->app['env'] = 'production';
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('login.code'))
+            ->assertSessionMissing('login.dev_code');
+
+        $this->app['env'] = 'staging';
+        config(['mail.default' => 'smtp']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('login.code'))
+            ->assertSessionMissing('login.dev_code');
     }
 }
