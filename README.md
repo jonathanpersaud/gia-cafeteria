@@ -96,6 +96,13 @@ there disappear. Before staff upload real photos, attach an **Object storage** b
 environment in Laravel Cloud and set `PHOTO_DISK` to the disk name it gives you (usually `s3`).
 Photos are private: they are only served to signed-in staff.
 
+**Weekly summaries.** `gia:weekly-summaries` runs from Laravel's scheduler at 6:30 am Guyana
+time. Turn on the **scheduler** for the environment in Laravel Cloud so it runs. Each run sends
+last week's summary to as many families as fit in the day's email budget (daily limit minus the
+reserve kept for receipts, both on the Settings screen), in surname order, and carries on the
+next morning until every family has had it. `php artisan gia:weekly-summaries --dry-run` shows
+what would go out.
+
 ## Tests
 
 ```bash
