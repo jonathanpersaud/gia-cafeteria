@@ -6,36 +6,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · GIA Cafeteria</title>
+    <link rel="icon" href="{{ asset('img/gia-mark.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body>
-    <header class="topbar">
-        <a class="brand" href="{{ route('home') }}">
-            <span class="brand__mark" aria-hidden="true">G</span>
-            <span class="brand__name">GIA Cafeteria</span>
-        </a>
-        <span class="topbar__role">{{ $user->role->label() }}</span>
+    <header class="top">
+        <a class="brand" href="{{ route('home') }}" style="text-decoration:none"><img class="mark" src="{{ asset('img/gia-mark.png') }}" alt="GIA logo">GIA Cafeteria</a>
+        <span class="user-role">{{ $user->role->label() }}</span>
     </header>
     <div class="shell">
-        <nav class="sidebar" aria-label="Main">
-            @include('layouts.nav', ['role' => $user->role])
-            <div class="sidebar__user">
-                <span class="avatar" aria-hidden="true">{{ mb_substr($user->name, 0, 1) }}</span>
-                <div>
-                    <div class="sidebar__name">{{ $user->name }}</div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="link">Sign out</button>
-                    </form>
-                </div>
+        <nav class="side" aria-label="Sections">
+            <div class="who">
+                <img class="plogo" src="{{ asset('img/gia-mark.png') }}" alt="">
+                <span><b>{{ $user->name }}</b><span class="small muted">{{ $user->role->label() }}</span><br>
+                    <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button type="submit" class="link small">Sign out</button></form>
+                </span>
             </div>
+            @include('layouts.nav', ['role' => $user->role])
+            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="nav so">Sign out</button></form>
         </nav>
-        <main class="content">
-            <h1>@yield('title', 'Dashboard')</h1>
+        <main id="main">
+            <div class="head">
+                <div>
+                    <h1>@yield('heading', View::getSection('title', 'Dashboard'))</h1>
+                    @hasSection('subtitle')<p>@yield('subtitle')</p>@endif
+                </div>
+                <div class="row">@yield('actions')</div>
+            </div>
+            @if (session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
             @yield('content')
         </main>
     </div>
+    @stack('scripts')
 </body>
 </html>

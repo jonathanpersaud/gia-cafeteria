@@ -17,9 +17,13 @@ class SeederTest extends TestCase
         $this->seed();
         $this->seed();
 
-        $this->assertSame(3, Family::count());
-        $this->assertSame(5, Student::count());
+        $this->assertSame(10, Family::count());
+        $this->assertSame(16, Student::count());
         $this->assertSame(5, User::count());
+        // Ends on the prototype's balances, and the cached balances match the ledger.
+        $this->assertSame(-1500, Student::where('student_code', 'GIA-1004')->value('balance'));
+        $this->assertSame(22000, Student::where('student_code', 'GIA-1011')->value('balance'));
+        $this->artisan('ledger:verify')->assertSuccessful();
         $this->assertSame(3, Family::where('code', 'PERSAUD-F01')->first()->students()->count());
     }
 }

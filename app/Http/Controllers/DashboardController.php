@@ -2,16 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LedgerType;
+use App\Enums\PaymentMethod;
 use App\Enums\StudentStatus;
-use App\Models\Family;
 use App\Models\LedgerEntry;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /** KPI cards that open a detail list, as in the prototype. */
+    public const METRICS = [
+        'held' => 'Prepaid balances held',
+        'owed' => 'Owed by parents (negative)',
+        'sales' => 'Sales today',
+        'topups' => 'Top-ups today',
+        'hold' => 'Students on hold',
+        'low' => 'Below alert level',
+    ];
+
     public function home(Request $request): RedirectResponse
     {
         return redirect()->route($request->user()->role->homeRoute());
@@ -19,31 +32,68 @@ class DashboardController extends Controller
 
     public function admin(): View
     {
-        return view('dashboards.admin', ['stats' => $this->moneyStats() + $this->recordStats()]);
+        return view('dashboards.admin', [
+            'stats' => $this->moneyStats(),
+            'week' => $this->salesThisWeek(),
+            'attention' => $this->needsAttention(),
+            'activity' => $this->latestActivity(),
+        ]);
     }
 
     public function vendor(): View
     {
-        return view('dashboards.vendor', ['stats' => $this->moneyStats()]);
-    }
+        $today = now()->startOfDay();
+        $byMethod = LedgerEntry::where('type', LedgerType::TopUp)->where('created_at', '>=', $today)
+            ->selectRaw('method, sum(amount) as total')->groupBy('method')->pluck('total', 'method');
 
-    /** The clinic sees record counts only: no balances, transactions or statements. */
-    public function clinic(): View
-    {
-        return view('dashboards.clinic', [
-            'stats' => $this->recordStats() + [
-                'with_allergies' => Student::active()->whereNotNull('allergies')->where('allergies', '!=', '')->count(),
-            ],
+        return view('dashboards.vendor', [
+            'stats' => $this->moneyStats(),
+            'methods' => collect(PaymentMethod::cases())->mapWithKeys(fn ($m) => [$m->label() => (int) ($byMethod[$m->value] ?? 0)]),
+            'attention' => $this->needsAttention(),
+            'activity' => $this->latestActivity(),
         ]);
     }
 
-    private function recordStats(): array
+    /** The clinic sees records and allergies only: no balances, transactions or statements. */
+    public function clinic(): View
     {
-        return [
-            'students' => Student::where('status', StudentStatus::Active)->count(),
-            'families' => Family::current()->count(),
-            'needs_sticker' => Student::active()->whereNull('sticker_issued_at')->count(),
-        ];
+        $withAllergies = Student::active()->whereNotNull('allergies')->where('allergies', '!=', '')
+            ->orderBy('last_name')->orderBy('first_name')->get();
+
+        return view('dashboards.clinic', [
+            'stats' => [
+                'students' => Student::where('status', StudentStatus::Active)->count(),
+                'with_allergies' => $withAllergies->count(),
+                'needs_sticker' => Student::active()->whereNull('sticker_issued_at')->count(),
+            ],
+            'allergies' => $withAllergies,
+        ]);
+    }
+
+    /** "View details" behind each KPI card (admin and vendor manager). */
+    public function detail(Request $request, string $metric): View
+    {
+        abort_unless(array_key_exists($metric, self::METRICS), 404);
+        $today = now()->startOfDay();
+        $low = (int) config('cafeteria.low_balance_alert');
+
+        [$rows, $kind] = match ($metric) {
+            'held' => [Student::active()->with('family')->where('balance', '>', 0)->orderByDesc('balance')->get(), 'students'],
+            'owed' => [Student::active()->with('family')->where('balance', '<', 0)->orderBy('balance')->get(), 'students'],
+            'hold' => [Student::active()->with('family')->whereNotNull('held_at')->orderBy('last_name')->get(), 'students'],
+            'low' => [Student::active()->with('family')->where('balance', '<', $low)->orderBy('balance')->get(), 'students'],
+            'sales' => [LedgerEntry::with('student.family')->where('type', LedgerType::Sale)->where('created_at', '>=', $today)->latest('id')->get(), 'entries'],
+            'topups' => [LedgerEntry::with('student.family')->where('type', LedgerType::TopUp)->where('created_at', '>=', $today)->latest('id')->get(), 'entries'],
+        };
+
+        return view('dashboards.detail', [
+            'metric' => $metric,
+            'title' => self::METRICS[$metric],
+            'rows' => $rows,
+            'kind' => $kind,
+            'total' => $kind === 'entries' ? abs((int) $rows->sum('amount')) : (int) $rows->sum('balance'),
+            'back' => $request->user()->role->homeRoute(),
+        ]);
     }
 
     private function moneyStats(): array
@@ -51,12 +101,42 @@ class DashboardController extends Controller
         $today = now()->startOfDay();
 
         return [
-            'prepaid_held' => (int) Student::where('balance', '>', 0)->sum('balance'),
-            'owed' => (int) -Student::where('balance', '<', 0)->sum('balance'),
-            'sales_today' => (int) -LedgerEntry::where('type', 'sale')->where('created_at', '>=', $today)->sum('amount'),
-            'top_ups_today' => (int) LedgerEntry::where('type', 'top_up')->where('created_at', '>=', $today)->sum('amount'),
-            'on_hold' => Student::active()->whereNotNull('held_at')->count(),
-            'below_alert' => Student::active()->where('balance', '<', config('cafeteria.low_balance_alert'))->count(),
+            'held' => (int) Student::active()->where('balance', '>', 0)->sum('balance'),
+            'owed' => (int) -Student::active()->where('balance', '<', 0)->sum('balance'),
+            'sales' => (int) -LedgerEntry::where('type', LedgerType::Sale)->where('created_at', '>=', $today)->sum('amount'),
+            'topups' => (int) LedgerEntry::where('type', LedgerType::TopUp)->where('created_at', '>=', $today)->sum('amount'),
+            'hold' => Student::active()->whereNotNull('held_at')->count(),
+            'low' => Student::active()->where('balance', '<', config('cafeteria.low_balance_alert'))->count(),
         ];
+    }
+
+    /** Net sales per school day this week (Mon → today), for the bar chart. */
+    private function salesThisWeek(): Collection
+    {
+        $start = now()->startOfWeek(Carbon::MONDAY);
+        $entries = LedgerEntry::whereIn('type', [LedgerType::Sale, LedgerType::Void])
+            ->where('created_at', '>=', $start)->get(['amount', 'created_at']);
+
+        $days = collect();
+        for ($d = $start->copy(); $d->lte(now()); $d->addDay()) {
+            if ($d->isWeekend()) {
+                continue;
+            }
+            $total = -(int) $entries->filter(fn ($e) => $e->created_at->isSameDay($d))->sum('amount');
+            $days[$d->isToday() ? 'Today' : $d->format('D')] = max(0, $total);
+        }
+
+        return $days;
+    }
+
+    private function needsAttention(): Collection
+    {
+        return Student::active()->where(fn ($q) => $q->where('balance', '<', 0)->orWhereNotNull('held_at'))
+            ->orderBy('balance')->limit(8)->get();
+    }
+
+    private function latestActivity(): Collection
+    {
+        return LedgerEntry::with('student')->latest('id')->limit(10)->get();
     }
 }

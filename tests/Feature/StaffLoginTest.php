@@ -34,7 +34,7 @@ class StaffLoginTest extends TestCase
     public function test_guests_are_sent_to_sign_in(): void
     {
         $this->get('/')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('Staff sign in');
+        $this->get('/login')->assertOk()->assertSee('Sign in')->assertSee('Counter (PIN)');
     }
 
     public function test_password_alone_does_not_sign_in(): void

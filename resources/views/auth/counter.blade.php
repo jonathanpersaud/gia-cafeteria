@@ -1,26 +1,49 @@
-@extends('layouts.guest')
+@extends('layouts.guest', ['as' => 'counter'])
 @section('title', 'Counter sign in')
 @section('content')
-    <h1>Counter sign in</h1>
-    <p class="muted">Pick your name and enter your 4-digit PIN.</p>
-    <form method="POST" action="{{ route('counter.login.store') }}" class="form">
+    <h2>Counter sign-in</h2>
+    <p class="muted small" style="margin:0">Pick your name and enter your 4-digit PIN.</p>
+    <form method="POST" action="{{ route('counter.login.store') }}" class="grid" style="gap:12px" id="pinForm">
         @csrf
-        <fieldset class="staff-picker">
-            <legend class="sr-only">Your name</legend>
-            @forelse ($staff as $person)
-                <label class="staff-picker__option">
-                    <input type="radio" name="user_id" value="{{ $person->id }}" @checked(old('user_id') == $person->id) required>
-                    <span>{{ $person->name }}</span>
-                </label>
-            @empty
-                <p class="muted">No counter staff yet. GIA adds them under Vendors &amp; users.</p>
-            @endforelse
-        </fieldset>
-        <label>PIN
-            <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required class="code-input">
+        <label class="f">Staff member
+            <select class="i" name="user_id" required>
+                @forelse ($staff as $person)
+                    <option value="{{ $person->id }}" @selected(old('user_id') == $person->id)>{{ $person->name }}</option>
+                @empty
+                    <option value="">No counter staff yet</option>
+                @endforelse
+            </select>
         </label>
-        @error('pin')<p class="error">{{ $message }}</p>@enderror
-        <button type="submit" class="btn btn--primary">Start shift</button>
+        <input type="hidden" name="pin" id="pin">
+        <div class="dots" aria-live="polite" aria-label="PIN digits entered"><i></i><i></i><i></i><i></i></div>
+        @error('pin')<p class="ferr" style="text-align:center">{{ $message }}</p>@enderror
+        <div class="pinpad">
+            @foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9] as $d)
+                <button type="button" data-pin="{{ $d }}">{{ $d }}</button>
+            @endforeach
+            <span></span>
+            <button type="button" data-pin="0">0</button>
+            <button type="button" data-pin="del" aria-label="Delete">⌫</button>
+        </div>
     </form>
-    <p class="auth-switch"><a href="{{ route('login') }}">Staff sign in</a></p>
+    <p class="small muted" style="margin:0">Locks after 2 minutes idle. Managers use <a href="{{ route('login', ['as' => 'vendor']) }}">email sign-in</a>.</p>
 @endsection
+@push('scripts')
+<script>
+(() => {
+    const pin = document.getElementById('pin'), dots = document.querySelectorAll('.dots i'), form = document.getElementById('pinForm');
+    const show = () => dots.forEach((d, i) => d.classList.toggle('on', i < pin.value.length));
+    const press = (k) => {
+        if (k === 'del') pin.value = pin.value.slice(0, -1);
+        else if (pin.value.length < 4) pin.value += k;
+        show();
+        if (pin.value.length === 4) form.submit();
+    };
+    document.querySelectorAll('[data-pin]').forEach(b => b.addEventListener('click', () => press(b.dataset.pin)));
+    document.addEventListener('keydown', e => {
+        if (/^[0-9]$/.test(e.key)) press(e.key);
+        else if (e.key === 'Backspace') press('del');
+    });
+})();
+</script>
+@endpush

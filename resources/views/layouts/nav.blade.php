@@ -1,33 +1,50 @@
 @php
     use App\Enums\Role;
-    // Menu items mirror the prototype. Screens not built yet are shown as "soon".
+    // Menu items and order mirror the prototype. A screen whose route doesn't exist yet shows as "soon".
     $items = match ($role) {
         Role::SuperAdmin => [
-            ['Dashboard', 'admin.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
-            ['Barcode labels', null], ['Vendors & users', null], ['Transactions', null],
-            ['Parent messages', null], ['Settings', null], ['Audit log', null],
+            ['Dashboard', 'dashboard', 'admin.dashboard'],
+            ['Students', 'students', 'admin.students.index'],
+            ['Families', 'families', 'admin.families.index'],
+            ['Bulk upload', 'upload', 'admin.upload.create'],
+            ['Barcode labels', 'labels', 'admin.labels.index'],
+            ['Vendors & users', 'vendors', 'admin.vendors.index'],
+            ['Transactions', 'ledger', 'admin.transactions.index'],
+            ['Parent messages', 'mail', 'admin.messages.index'],
+            ['Settings', 'settings', 'admin.settings.edit'],
+            ['Audit log', 'audit', 'admin.audit.index'],
         ],
         Role::HealthClinic => [
-            ['Dashboard', 'clinic.dashboard'], ['Students', null], ['Families', null], ['Bulk upload', null],
+            ['Overview', 'dashboard', 'clinic.dashboard'],
+            ['Students & allergies', 'students', 'clinic.students.index'],
+            ['Families', 'families', 'clinic.families.index'],
+            ['Bulk upload', 'upload', 'clinic.upload.create'],
+            ['Barcode labels', 'labels', 'clinic.labels.index'],
         ],
         Role::VendorManager => [
-            ['Dashboard', 'vendor.dashboard'], ['Top-ups', 'vendor.top-ups.create'], ['Sibling transfer', null], ['Holds', null],
-            ['Cash-up', null], ['Voids', null], ['Reports', null], ['Quick-sale buttons', null],
-            ['Students', null], ['Families', null], ['Parent messages', null],
+            ['Dashboard', 'dashboard', 'vendor.dashboard'],
+            ['Top-up', 'topup', 'vendor.top-ups.create'],
+            ['Sibling transfer', 'transfer', 'vendor.transfers.create'],
+            ['Parent messages', 'mail', 'vendor.messages.index'],
+            ['Holds & negatives', 'holds', 'vendor.holds.index'],
+            ['Cash-up', 'cashup', 'vendor.cashup.index'],
+            ['Void approvals', 'voids', 'vendor.voids.index'],
+            ['Reports', 'reports', 'vendor.reports.index'],
+            ['Quick-sale items', 'items', 'vendor.items.index'],
+            ['Student lookup', 'lookup', 'vendor.students.index'],
+            ['Families', 'families', 'vendor.families.index'],
+            ['Staff & counters', 'staff', 'vendor.staff.index'],
         ],
         Role::CounterStaff => [
-            ['Counter', 'counter.home'],
+            ['Counter', 'counter', 'counter.home'],
         ],
     };
 @endphp
-<ul class="nav">
-    @foreach ($items as [$label, $route])
-        <li>
-            @if ($route)
-                <a href="{{ route($route) }}" @class(['nav__link', 'is-active' => request()->routeIs(substr_count($route, '.') > 1 ? \Illuminate\Support\Str::beforeLast($route, '.').'.*' : $route)])>{{ $label }}</a>
-            @else
-                <span class="nav__link is-disabled">{{ $label }} <small>soon</small></span>
-            @endif
-        </li>
-    @endforeach
-</ul>
+@foreach ($items as [$label, $icon, $route])
+    @if (Route::has($route))
+        @php($prefix = \Illuminate\Support\Str::beforeLast($route, '.'))
+        <a class="nav" href="{{ route($route) }}" aria-current="{{ request()->routeIs($route, substr_count($route, '.') > 1 ? $prefix.'.*' : $route) ? 'page' : 'false' }}"><x-icon :name="$icon" />{{ $label }}</a>
+    @else
+        <span class="nav off" title="Coming soon"><x-icon :name="$icon" />{{ $label }}</span>
+    @endif
+@endforeach
