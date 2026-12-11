@@ -25,7 +25,10 @@
                 <span class="avatar" aria-hidden="true">{{ mb_substr($user->name, 0, 1) }}</span>
                 <div>
                     <div class="sidebar__name">{{ $user->name }}</div>
-                    <form method="POST" action="{{ route('logout') }}">
+                    @unless ($user->role->usesPin())
+                        <a href="{{ route('password.change') }}" class="small-link">Change password</a> ·
+                    @endunless
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button type="submit" class="link">Sign out</button>
                     </form>
@@ -34,6 +37,9 @@
         </nav>
         <main class="content">
             <h1>@yield('title', 'Dashboard')</h1>
+            @if (session('status') && ! request()->routeIs('admin.users.*', 'counter.*'))
+                <p class="notice">{{ session('status') }}</p>
+            @endif
             @yield('content')
         </main>
     </div>

@@ -22,6 +22,7 @@ class User extends Authenticatable
         'role',
         'vendor_id',
         'is_active',
+        'must_change_password',
     ];
 
     protected $hidden = [
@@ -39,12 +40,22 @@ class User extends Authenticatable
             'pin' => 'hashed',
             'role' => Role::class,
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    /** A readable one-time password, e.g. "kite-river-4821". */
+    public static function temporaryPassword(): string
+    {
+        $words = ['amber', 'basil', 'cedar', 'delta', 'ember', 'fable', 'grove', 'harbor', 'iris', 'juniper',
+            'kite', 'lagoon', 'maple', 'nectar', 'orchid', 'pebble', 'quartz', 'river', 'saffron', 'timber'];
+
+        return $words[random_int(0, 19)].'-'.$words[random_int(0, 19)].'-'.random_int(1000, 9999).random_int(10, 99);
     }
 
     public function hasRole(Role ...$roles): bool

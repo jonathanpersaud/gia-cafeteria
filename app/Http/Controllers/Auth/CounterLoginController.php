@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,6 +50,12 @@ class CounterLoginController extends Controller
 
         if (! $user || ! $user->pin || ! Hash::check($data['pin'], $user->pin)) {
             RateLimiter::hit($key);
+            AuditLog::create([
+                'action' => 'auth.pin_failed',
+                'subject_type' => $user?->getMorphClass(),
+                'subject_id' => $user?->id,
+                'ip_address' => $request->ip(),
+            ]);
 
             throw ValidationException::withMessages(['pin' => 'Wrong PIN.']);
         }
