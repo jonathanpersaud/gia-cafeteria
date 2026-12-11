@@ -19,6 +19,19 @@ Plain CSS in `public/css/app.css`, so there is no Node build step on the server.
 
 Parents don't sign in in phase 1. They receive email only.
 
+## Your first Super Admin account
+
+No password is stored in the code. On a server (Laravel Cloud: environment → **Commands**), run:
+
+```bash
+php artisan gia:create-admin you@yourdomain.com --name="Your Name"
+```
+
+It prints a one-time temporary password. Sign in with it and you'll be asked to
+choose your own. Running it again for the same email issues a new temporary
+password (useful if you're locked out). After that, add everyone else from
+**Vendors & users** in the app.
+
 ## Key rules in the data model
 
 - **Family ID** is `FAMILYNAME-F##` (e.g. `PERSAUD-F01`). The number is unique
@@ -37,7 +50,13 @@ Parents don't sign in in phase 1. They receive email only.
   `parent_messages` (a failed send is logged unsent, never undoes the money).
   Top-up receipts, low-balance alerts (once, when a child first drops below the
   alert level) and negative-balance alerts.
-- **Audit log** records sign-ins and every ledger posting.
+- **Audit log** records sign-ins, failed sign-in attempts (password, code, PIN),
+  password changes and resets, staff account changes and every ledger posting.
+  The Super Admin sees the access-related part under **Access log**.
+- **Staff accounts**: only the Super Admin adds or changes them. Email-based staff get a
+  temporary password and must change it at first sign-in; they can also use
+  "Forgot password?" (60-minute email link). Counter staff use a PIN set by GIA.
+  The last active Super Admin can't be deactivated, and nobody can deactivate themselves.
 
 ## Local setup
 
@@ -54,6 +73,16 @@ Demo logins (seeded, never in production): `admin@example.test`,
 code is written to `storage/logs/laravel.log` because `MAIL_MAILER=log`.
 Counter staff: pick Anita or Ravi at `/counter/login`, PIN `1234`.
 
+## Branches and environments
+
+- `develop` deploys to the **dev** environment on Laravel Cloud (test data, `APP_ENV=staging`).
+  Feature pull requests target `develop`.
+- `main` will deploy to **production** once GIA is ready. Merge `develop` into `main` to release.
+
+On the dev environment `MAIL_MAILER=log`, so the 6-digit sign-in code is shown on
+the code screen instead of emailed. This never happens when `APP_ENV=production`
+or when a real mailer is set.
+
 ## Deploying on Laravel Cloud
 
 1. In Laravel Cloud, **New application**, connect GitHub and pick this repo.
@@ -61,6 +90,18 @@ Counter staff: pick Anita or Ravi at `/counter/login`, PIN `1234`.
 3. Set the mail settings for `cafeteria@giagy.com` in the environment variables.
 4. Turn on **deploy on push**, and set the deploy command to `php artisan migrate --force`.
 5. Add `cafeteria.giagy.com` as a custom domain when ready, then add the DNS record it gives you.
+
+**Student photos.** Laravel Cloud's own disk is wiped on every deploy, so photos uploaded
+there disappear. Before staff upload real photos, attach an **Object storage** bucket to the
+environment in Laravel Cloud and set `PHOTO_DISK` to the disk name it gives you (usually `s3`).
+Photos are private: they are only served to signed-in staff.
+
+**Weekly summaries.** `gia:weekly-summaries` runs from Laravel's scheduler at 6:30 am Guyana
+time. Turn on the **scheduler** for the environment in Laravel Cloud so it runs. Each run sends
+last week's summary to as many families as fit in the day's email budget (daily limit minus the
+reserve kept for receipts, both on the Settings screen), in surname order, and carries on the
+next morning until every family has had it. `php artisan gia:weekly-summaries --dry-run` shows
+what would go out.
 
 ## Tests
 

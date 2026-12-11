@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Counter;
 use App\Enums\LedgerType;
 use App\Exceptions\LedgerException;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Counter;
 use App\Models\LedgerEntry;
 use App\Models\QuickSaleItem;
 use App\Models\Student;
+use App\Models\VoidRequest;
 use App\Services\LedgerService;
 use App\Services\ParentNotifier;
 use App\Support\CounterCart;
@@ -181,6 +183,39 @@ class CounterController extends Controller
         CounterCart::fromSession($request)->reset()->save($request);
 
         return redirect()->route('counter.home');
+    }
+
+    /** Today's sales rung up by this staff member, newest first, for void requests. */
+    public function recent(Request $request): View
+    {
+        $sales = LedgerEntry::with(['student', 'voidRequest'])
+            ->where('user_id', $request->user()->id)
+            ->where('type', LedgerType::Sale)
+            ->where('created_at', '>=', now(config('app.timezone'))->startOfDay()->utc())
+            ->latest('id')->limit(50)->get();
+
+        return view('counter.recent', ['sales' => $sales]);
+    }
+
+    public function requestVoid(Request $request, LedgerEntry $entry): RedirectResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+
+        abort_unless($entry->user_id === $request->user()->id && $entry->type === LedgerType::Sale, 403);
+
+        if ($entry->voidRequest()->exists()) {
+            return back()->withErrors(['void' => 'A void has already been requested for this sale.']);
+        }
+
+        $void = VoidRequest::create([
+            'ledger_entry_id' => $entry->id,
+            'vendor_id' => $entry->vendor_id,
+            'requested_by' => $request->user()->id,
+            'reason' => $data['reason'],
+        ]);
+        AuditLog::record('void.requested', $void);
+
+        return back()->with('status', 'Void requested. The manager will approve it.');
     }
 
     private function counterId(Request $request): ?int

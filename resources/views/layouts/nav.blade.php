@@ -4,46 +4,51 @@
     $items = match ($role) {
         Role::SuperAdmin => [
             ['Dashboard', 'dashboard', 'admin.dashboard'],
-            ['Students', 'students', 'admin.students.index'],
-            ['Families', 'families', 'admin.families.index'],
-            ['Bulk upload', 'upload', 'admin.upload.create'],
-            ['Barcode labels', 'labels', 'admin.labels.index'],
-            ['Vendors & users', 'vendors', 'admin.vendors.index'],
-            ['Transactions', 'ledger', 'admin.transactions.index'],
-            ['Parent messages', 'mail', 'admin.messages.index'],
-            ['Settings', 'settings', 'admin.settings.edit'],
-            ['Audit log', 'audit', 'admin.audit.index'],
+            ['Students', 'students', 'students.index'],
+            ['Families', 'families', 'families.index'],
+            ['Bulk upload', 'upload', 'bulk.index'],
+            ['Barcode labels', 'labels', 'labels.index'],
+            ['Vendors & users', 'vendors', 'admin.users.index'],
+            ['Transactions', 'ledger', 'transactions.index'],
+            ['Parent messages', 'mail', 'messages.index'],
+            ['Settings', 'settings', 'settings.edit'],
+            ['Access log', 'audit', 'admin.access-log'],
+            ['Audit log', 'audit', 'audit-log'],
         ],
         Role::HealthClinic => [
             ['Overview', 'dashboard', 'clinic.dashboard'],
-            ['Students & allergies', 'students', 'clinic.students.index'],
-            ['Families', 'families', 'clinic.families.index'],
-            ['Bulk upload', 'upload', 'clinic.upload.create'],
-            ['Barcode labels', 'labels', 'clinic.labels.index'],
+            ['Students & allergies', 'students', 'students.index'],
+            ['Families', 'families', 'families.index'],
+            ['Bulk upload', 'upload', 'bulk.index'],
         ],
         Role::VendorManager => [
             ['Dashboard', 'dashboard', 'vendor.dashboard'],
             ['Top-up', 'topup', 'vendor.top-ups.create'],
-            ['Sibling transfer', 'transfer', 'vendor.transfers.create'],
-            ['Parent messages', 'mail', 'vendor.messages.index'],
+            ['Sibling transfer', 'transfer', 'vendor.transfer.create'],
+            ['Parent messages', 'mail', 'messages.index'],
             ['Holds & negatives', 'holds', 'vendor.holds.index'],
-            ['Cash-up', 'cashup', 'vendor.cashup.index'],
+            ['Cash-up', 'cashup', 'vendor.cash-up.show'],
             ['Void approvals', 'voids', 'vendor.voids.index'],
             ['Reports', 'reports', 'vendor.reports.index'],
-            ['Quick-sale items', 'items', 'vendor.items.index'],
-            ['Student lookup', 'lookup', 'vendor.students.index'],
-            ['Families', 'families', 'vendor.families.index'],
-            ['Staff & counters', 'staff', 'vendor.staff.index'],
+            ['Quick-sale items', 'items', 'vendor.quick-sale.index'],
+            ['Student lookup', 'lookup', 'students.index'],
+            ['Families', 'families', 'families.index'],
         ],
         Role::CounterStaff => [
             ['Counter', 'counter', 'counter.home'],
+            ["Today's sales", 'ledger', 'counter.recent'],
         ],
+    };
+    // students.index lights up on every students.* page; dashboards only on themselves.
+    $areaPattern = function (string $route) {
+        $prefix = \Illuminate\Support\Str::beforeLast($route, '.');
+
+        return $prefix === $route || in_array($prefix, ['admin', 'vendor', 'clinic', 'counter'], true) ? $route : $prefix.'.*';
     };
 @endphp
 @foreach ($items as [$label, $icon, $route])
     @if (Route::has($route))
-        @php($prefix = \Illuminate\Support\Str::beforeLast($route, '.'))
-        <a class="nav" href="{{ route($route) }}" aria-current="{{ request()->routeIs($route, substr_count($route, '.') > 1 ? $prefix.'.*' : $route) ? 'page' : 'false' }}"><x-icon :name="$icon" />{{ $label }}</a>
+        <a class="nav" href="{{ route($route) }}" aria-current="{{ request()->routeIs($areaPattern($route)) ? 'page' : 'false' }}"><x-icon :name="$icon" />{{ $label }}</a>
     @else
         <span class="nav off" title="Coming soon"><x-icon :name="$icon" />{{ $label }}</span>
     @endif

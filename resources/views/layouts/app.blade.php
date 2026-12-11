@@ -21,7 +21,8 @@
             <div class="who">
                 <img class="plogo" src="{{ asset('img/gia-mark.png') }}" alt="">
                 <span><b>{{ $user->name }}</b><span class="small muted">{{ $user->role->label() }}</span><br>
-                    <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button type="submit" class="link small">Sign out</button></form>
+                    @unless ($user->role->usesPin())<a class="link small" href="{{ route('password.change') }}">Change password</a> · @endunless
+                    <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button type="submit" class="link small">{{ $user->role->usesPin() ? 'End shift' : 'Sign out' }}</button></form>
                 </span>
             </div>
             @include('layouts.nav', ['role' => $user->role])
@@ -30,12 +31,12 @@
         <main id="main">
             <div class="head">
                 <div>
-                    <h1>@yield('heading', View::getSection('title', 'Dashboard'))</h1>
+                    <h1>@hasSection('heading') @yield('heading') @else @yield('title', 'Dashboard') @endif</h1>
                     @hasSection('subtitle')<p>@yield('subtitle')</p>@endif
                 </div>
                 <div class="row">@yield('actions')</div>
             </div>
-            @if (session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
+            @if (session('status') && ! request()->routeIs('admin.users.*', 'counter.*'))<p class="notice" role="status">{{ session('status') }}</p>@endif
             @yield('content')
         </main>
     </div>

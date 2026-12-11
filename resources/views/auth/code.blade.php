@@ -3,6 +3,9 @@
 @section('content')
     <h2>Check your email</h2>
     <p class="muted small" style="margin:0">We sent you a 6-digit code. It expires in 10 minutes.</p>
+    @if (session('login.dev_code'))
+        <p class="notice">Test environment: your code is <b>{{ session('login.dev_code') }}</b>. Real email is off here.</p>
+    @endif
     <form method="POST" action="{{ route('login.code.verify') }}" class="grid" style="gap:12px">
         @csrf
         <label class="f">Sign-in code

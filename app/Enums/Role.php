@@ -35,6 +35,33 @@ enum Role: string
         return $this !== self::HealthClinic;
     }
 
+    /** Add, edit, archive and delete students and families. */
+    public function canManageRecords(): bool
+    {
+        return $this === self::SuperAdmin;
+    }
+
+    /** View student and family records (counter staff only see the counter card). */
+    public function canViewRecords(): bool
+    {
+        return $this !== self::CounterStaff;
+    }
+
+    public function canEditAllergies(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::HealthClinic], true);
+    }
+
+    public function canEditFoodPreference(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::VendorManager], true);
+    }
+
+    public function canUploadPhotos(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::HealthClinic], true);
+    }
+
     /** Counter staff sign in on a counter device with a 4-digit PIN. */
     public function usesPin(): bool
     {

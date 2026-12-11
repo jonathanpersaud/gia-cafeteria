@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\LedgerService;
+use App\Services\ParentNotifier;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -163,7 +164,8 @@ class DatabaseSeeder extends Seeder
         }
         foreach ($todayTopUps as $k => [$i, $amount, $method]) {
             Carbon::setTestNow($today->copy()->setTime(7, 20 + $k * 5));
-            $ledger->topUp([$students[$i]->id => $amount], $method, $manager, $method === PaymentMethod::Cash ? null : 'REF-'.(4410 + $k));
+            $entries = $ledger->topUp([$students[$i]->id => $amount], $method, $manager, $method === PaymentMethod::Cash ? null : 'REF-'.(4410 + $k));
+            app(ParentNotifier::class)->topUpReceipt($entries);
         }
         foreach ($sales as [$i, $item, $at]) {
             if ($at->isSameDay($today)) {
