@@ -9,7 +9,13 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\Counter\CounterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Vendor\CashUpController;
+use App\Http\Controllers\Vendor\HoldController;
+use App\Http\Controllers\Vendor\QuickSaleItemController;
+use App\Http\Controllers\Vendor\ReportController;
 use App\Http\Controllers\Vendor\TopUpController;
+use App\Http\Controllers\Vendor\TransferController;
+use App\Http\Controllers\Vendor\VoidController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -54,6 +60,20 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/top-ups', [TopUpController::class, 'create'])->name('top-ups.create');
         Route::post('/top-ups', [TopUpController::class, 'store'])->name('top-ups.store');
         Route::get('/top-ups/receipt', [TopUpController::class, 'receipt'])->name('top-ups.receipt');
+        Route::get('/voids', [VoidController::class, 'index'])->name('voids.index');
+        Route::post('/voids/{voidRequest}/approve', [VoidController::class, 'approve'])->name('voids.approve');
+        Route::post('/voids/{voidRequest}/reject', [VoidController::class, 'reject'])->name('voids.reject');
+        Route::get('/holds', [HoldController::class, 'index'])->name('holds.index');
+        Route::post('/holds/{student}', [HoldController::class, 'store'])->name('holds.store');
+        Route::delete('/holds/{student}', [HoldController::class, 'destroy'])->name('holds.destroy');
+        Route::get('/transfer', [TransferController::class, 'create'])->name('transfer.create');
+        Route::post('/transfer', [TransferController::class, 'store'])->name('transfer.store');
+        Route::get('/cash-up', [CashUpController::class, 'show'])->name('cash-up.show');
+        Route::post('/cash-up', [CashUpController::class, 'store'])->name('cash-up.store');
+        Route::get('/quick-sale', [QuickSaleItemController::class, 'index'])->name('quick-sale.index');
+        Route::post('/quick-sale', [QuickSaleItemController::class, 'store'])->name('quick-sale.store');
+        Route::put('/quick-sale/{item}', [QuickSaleItemController::class, 'update'])->name('quick-sale.update');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     });
 
     Route::middleware('role:counter_staff')->prefix('counter')->name('counter.')->group(function () {
@@ -65,5 +85,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/confirm', [CounterController::class, 'confirm'])->name('confirm');
         Route::post('/same', [CounterController::class, 'same'])->name('same');
         Route::post('/next', [CounterController::class, 'next'])->name('next');
+        Route::get('/recent', [CounterController::class, 'recent'])->name('recent');
+        Route::post('/recent/{entry}/void', [CounterController::class, 'requestVoid'])->name('void-request');
     });
 });

@@ -6,6 +6,7 @@ use App\Enums\LedgerType;
 use App\Enums\PaymentMethod;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use LogicException;
 
 /**
@@ -44,6 +45,11 @@ class LedgerEntry extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function voidRequest(): HasOne
+    {
+        return $this->hasOne(VoidRequest::class);
     }
 
     public function user(): BelongsTo
