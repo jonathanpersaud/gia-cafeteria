@@ -44,10 +44,11 @@
             layer.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="${page.title}">
                 <div class="row" style="justify-content:space-between;margin-bottom:14px">
                     <button type="button" class="btn ghost" data-panel-close>← Close</button>
-                    <div class="row">${page.actions}<a class="btn" href="${url}">Open full page</a></div>
+                    <div class="row">${page.actions}</div>
                 </div>
-                <h2 style="font-size:24px">${page.title}</h2>${page.sub ? `<p class="muted">${page.sub}</p>` : ''}
-                <div class="panel-body">${page.body}</div></aside>`;
+                ${page.body.includes('data-own-title') ? '' : `<h2 style="font-size:24px">${page.title}</h2>${page.sub ? `<p class="muted">${page.sub}</p>` : ''}`}
+                <div class="panel-body">${page.body}</div>
+                <p style="text-align:center;margin-top:16px"><a class="small" href="${url}">Open full page</a></p></aside>`;
         } else {
             layer.className = 'modalw';
             layer.innerHTML = `<div class="modal wide" role="dialog" aria-modal="true" aria-label="${page.title}">

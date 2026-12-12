@@ -68,7 +68,10 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $vendor = Vendor::firstOrCreate(['name' => 'Campus Café'], ['contact_name' => 'Carla J.', 'contact_phone' => '+5926002200']);
+        $vendor = Vendor::firstOrCreate(['name' => 'Campus Café'], [
+            'contact_name' => 'Carla J.', 'contact_phone' => '+592 600 2200', 'contact_email' => 'carla@campuscafe.example',
+            'address' => 'GIA campus, Georgetown', 'started_on' => '2024-09-02',
+        ]);
         $main = Counter::firstOrCreate(['vendor_id' => $vendor->id, 'name' => 'Main counter']);
         Counter::firstOrCreate(['vendor_id' => $vendor->id, 'name' => 'Snack window']);
 
@@ -92,7 +95,7 @@ class DatabaseSeeder extends Seeder
             $family = Family::firstOrCreate(['code' => $code], ['surname' => $surname]);
             foreach ($guardians as $i => [$name, $email, $phone]) {
                 Guardian::firstOrCreate(['family_id' => $family->id, 'name' => $name], [
-                    'relationship' => 'Parent', 'email' => $email, 'phone' => $phone, 'is_primary' => $i === 0,
+                    'relationship' => in_array(strtok($name, ' '), ['Vishal', 'David', 'Paulo', 'Andre'], true) ? 'Father' : 'Mother', 'email' => $email, 'phone' => $phone, 'is_primary' => $i === 0,
                 ]);
             }
         }

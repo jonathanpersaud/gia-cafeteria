@@ -199,6 +199,16 @@ class StudentController extends Controller
         return back()->with('status', $restore ? "{$student->full_name} restored." : "{$student->full_name} archived. Their balance and history are kept.");
     }
 
+    /** Withdrawn: left the school. Can't buy; kept for the record. Toggle back to reinstate. */
+    public function withdraw(Request $request, Student $student): RedirectResponse
+    {
+        $reinstate = $student->status === StudentStatus::Withdrawn;
+        $student->update(['status' => $reinstate ? StudentStatus::Active : StudentStatus::Withdrawn]);
+        AuditLog::record($reinstate ? 'student.reinstated' : 'student.withdrawn', $student);
+
+        return back()->with('status', $reinstate ? "{$student->full_name} reinstated." : "{$student->full_name} withdrawn. Their balance and history are kept.");
+    }
+
     public function destroy(Request $request, Student $student, PhotoService $photos): RedirectResponse
     {
         if ($student->balance !== 0) {
