@@ -7,9 +7,9 @@
     </form>
 
     <div class="stats">
-        <x-stat label="Cash expected in the drawer" :value="$totals['expected_cash']" money tone="navy" />
-        <x-stat label="Sales ({{ $totals['sales_count'] }})" :value="$totals['sales']" money />
-        <x-stat label="Voided" :value="$totals['voids']" money />
+        <x-kpi label="Cash expected in the drawer" :value="$totals['expected_cash']" money tone="brandk" />
+        <x-kpi label="Sales ({{ $totals['sales_count'] }})" :value="$totals['sales']" money />
+        <x-kpi label="Voided" :value="$totals['voids']" money />
     </div>
 
     <div class="panel table-wrap">

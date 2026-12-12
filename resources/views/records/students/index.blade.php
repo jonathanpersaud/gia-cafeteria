@@ -1,63 +1,66 @@
 @extends('layouts.app')
-@section('title', 'Students')
+@section('title', auth()->user()->role->value === 'health_clinic' ? 'Students & allergies' : 'Students')
+@section('subtitle'){{ $students->total() }} {{ Str::plural('student', $students->total()) }} shown @endsection
+@section('actions')
+    @if (auth()->user()->role->canManageRecords())
+        <a href="{{ route('students.create') }}" class="btn pri">Add student</a>
+        <a href="{{ route('bulk.index') }}" class="btn">Bulk upload</a>
+    @endif
+@endsection
 @section('content')
-    @php($canManage = auth()->user()->role->canManageRecords())
-    <div class="toolbar">
-        <form method="GET" action="{{ route('students.index') }}" class="filters">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, student ID or family ID" aria-label="Search students">
-            <label>Show
-                <select name="status" onchange="this.form.submit()">
-                    <option value="active" @selected($status === 'active')>Active</option>
-                    @if ($money)
-                        <option value="on_hold" @selected($status === 'on_hold')>On hold</option>
-                        <option value="negative" @selected($status === 'negative')>Negative balance</option>
-                    @endif
-                    <option value="withdrawn" @selected($status === 'withdrawn')>Withdrawn</option>
-                    <option value="archived" @selected($status === 'archived')>Archived</option>
-                    <option value="all" @selected($status === 'all')>All</option>
-                </select>
-            </label>
-            <label>Class
-                <select name="class" onchange="this.form.submit()">
-                    <option value="">All classes</option>
-                    @foreach ($classes as $c)
-                        <option value="{{ $c }}" @selected(request('class') === $c)>{{ $c }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <button type="submit" class="btn">Search</button>
+    <div class="card">
+        <form method="GET" action="{{ route('students.index') }}" id="stuFilter">
+            <input type="hidden" name="status" value="{{ $status }}">
+            <div class="row" style="align-items:flex-end;gap:12px">
+                <label class="f" style="flex:1">Search
+                    <input class="i" type="search" name="q" value="{{ request('q') }}" placeholder="Name, student ID or family ID" aria-label="Search students">
+                </label>
+                <label class="f" style="width:200px">Class
+                    <select class="i" name="class" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        @foreach ($classes as $c)
+                            <option value="{{ $c }}" @selected(request('class') === $c)>{{ $c }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
         </form>
-        @if ($canManage)
-            <a href="{{ route('students.create') }}" class="btn btn--primary">Add student</a>
-        @endif
-    </div>
-
-    <div class="panel table-wrap">
-        <table class="table">
+        @php
+            $tabs = ['active' => 'Active'] + ($money ? ['on_hold' => 'On hold', 'negative' => 'Negative'] : []) + ['withdrawn' => 'Withdrawn', 'archived' => 'Archived', 'all' => 'All'];
+        @endphp
+        <div class="chips" style="margin:12px 0 4px">
+            @foreach ($tabs as $key => $label)
+                <a class="chip" href="{{ request()->fullUrlWithQuery(['status' => $key, 'page' => null]) }}" aria-pressed="{{ $status === $key ? 'true' : 'false' }}">{{ $label }}</a>
+            @endforeach
+        </div>
+        <div class="scroll"><table class="stack">
             <thead><tr>
-                <th>Student</th><th>Family</th><th>Class</th><th>Allergies</th>
+                <th>Student</th><th>ID</th><th>Class</th><th>Family ID</th><th>Allergy</th>
                 @if ($money)<th class="num">Balance</th>@endif
                 <th>Status</th>
             </tr></thead>
             <tbody>
             @forelse ($students as $s)
                 <tr>
-                    <td><a href="{{ route('students.show', $s) }}"><strong>{{ $s->full_name }}</strong></a> <span class="muted small">{{ $s->student_code }}</span></td>
-                    <td><a href="{{ route('families.show', $s->family) }}" class="tag">{{ $s->family->code }}</a></td>
-                    <td>{{ $s->class_name ?? '—' }}</td>
-                    <td>@if ($s->allergies)<span class="tag tag--red">{{ \Illuminate\Support\Str::limit($s->allergies, 30) }}</span>@else<span class="muted">None</span>@endif</td>
-                    @if ($money)<td @class(['num', 'is-negative' => $s->balance < 0])>@money($s->balance)</td>@endif
-                    <td>
-                        @if ($s->isOnHold())<span class="tag tag--red">On hold</span>
-                        @elseif ($s->status->value !== 'active')<span class="tag">{{ ucfirst($s->status->value) }}</span>
-                        @else<span class="tag tag--green">Active</span>@endif
+                    <td data-l="Student"><a href="{{ route('students.show', $s) }}" class="who2" style="text-decoration:none;color:inherit"><x-av :student="$s" />{{ $s->full_name }}</a></td>
+                    <td data-l="ID">{{ $s->student_code }}</td>
+                    <td data-l="Class">{{ $s->class_name ?? '—' }}</td>
+                    <td data-l="Family ID"><a href="{{ route('families.show', $s->family) }}" class="tag">{{ $s->family->code }}</a></td>
+                    <td data-l="Allergy">@if ($s->allergies)<span class="pill p-warn">{{ Str::limit($s->allergies, 24) }}</span>@endif</td>
+                    @if ($money)<td class="num {{ $s->balance < 0 ? 'neg' : '' }}" data-l="Balance">@money($s->balance)</td>@endif
+                    <td data-l="Status">
+                        @if ($s->isOnHold())<span class="pill p-bad">On hold</span>
+                        @elseif ($s->status->value !== 'active')<span class="pill p-info">{{ ucfirst($s->status->value) }}</span>
+                        @elseif ($money && $s->balance < 0)<span class="pill p-bad">Negative</span>
+                        @elseif ($money && $s->balance < $s->effectiveAlertLevel())<span class="pill p-warn">Low</span>
+                        @else<span class="pill p-good">OK</span>@endif
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="{{ $money ? 6 : 5 }}" class="muted">No students match.</td></tr>
+                <tr><td colspan="7" class="muted">No students match.</td></tr>
             @endforelse
             </tbody>
-        </table>
+        </table></div>
     </div>
     {{ $students->links('records.pagination') }}
 @endsection
