@@ -21,7 +21,7 @@
             </select>
             <label class="checkbox"><input type="checkbox" name="inactive" value="1" @checked(request()->boolean('inactive')) onchange="this.form.submit()"> Show deactivated</label>
         </form>
-        <a href="{{ route('admin.users.create') }}" class="btn btn--primary">+ Add user</a>
+        <a data-modal href="{{ route('admin.users.create') }}" class="btn btn--primary">+ Add user</a>
     </div>
 
     <div class="panel">
@@ -40,7 +40,7 @@
                     <td>{{ $u->vendor?->name ?? '—' }}</td>
                     <td class="nowrap">{{ $u->last_login_at?->timezone(config('app.timezone'))->format('j M, g:i a') ?? 'Never' }}</td>
                     <td class="nowrap actions">
-                        <a href="{{ route('admin.users.edit', $u) }}">Edit</a>
+                        <a data-modal href="{{ route('admin.users.edit', $u) }}">Edit</a>
                         @if (! $u->role->usesPin() && ! $u->is(auth()->user()) && $u->is_active)
                             <form method="POST" action="{{ route('admin.users.reset-password', $u) }}">
                                 @csrf

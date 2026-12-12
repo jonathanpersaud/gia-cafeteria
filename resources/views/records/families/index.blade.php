@@ -13,7 +13,7 @@
             <button type="submit" class="btn">Search</button>
         </form>
         @if ($canManage)
-            <a href="{{ route('families.create') }}" class="btn btn--primary">Add family</a>
+            <a data-modal href="{{ route('families.create') }}" class="btn btn--primary">Add family</a>
         @endif
     </div>
 
@@ -26,8 +26,8 @@
             <tbody>
             @forelse ($families as $f)
                 @php($g = $f->guardians->first())
-                <tr>
-                    <td><a href="{{ route('families.show', $f) }}"><strong>{{ $f->code }}</strong></a></td>
+                <tr data-href="{{ route('families.show', $f) }}" style="cursor:pointer">
+                    <td><a data-drawer href="{{ route('families.show', $f) }}"><strong>{{ $f->code }}</strong></a></td>
                     <td>@if ($g){{ $g->name }} <span class="muted small">{{ $g->email }}</span>@else<span class="muted">No guardian</span>@endif</td>
                     <td class="num">{{ $f->students_count }}</td>
                     @if ($money)<td @class(['num', 'is-negative' => $f->balance_total < 0])>@money((int) $f->balance_total)</td>@endif

@@ -30,7 +30,7 @@
                 <tr>
                     <td class="nowrap">{{ $m->created_at->timezone(config('app.timezone'))->format('j M, g:i a') }}</td>
                     <td class="small">{{ \App\Models\ParentMessage::LABELS[$m->type] ?? $m->type }}</td>
-                    <td><a href="{{ route('messages.show', $m) }}">{{ $m->subject }}</a></td>
+                    <td><a data-drawer href="{{ route('messages.show', $m) }}">{{ $m->subject }}</a></td>
                     <td class="small">{{ $m->to_email }}</td>
                     <td>@if ($m->family)<span class="tag">{{ $m->family->code }}</span>@endif</td>
                     <td class="small nowrap">{{ $m->reference }}</td>

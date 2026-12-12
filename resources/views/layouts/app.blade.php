@@ -40,6 +40,7 @@
             @yield('content')
         </main>
     </div>
+    <script src="{{ asset('js/panels.js') }}?v={{ filemtime(public_path('js/panels.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>

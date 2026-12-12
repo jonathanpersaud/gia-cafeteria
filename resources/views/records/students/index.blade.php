@@ -3,7 +3,7 @@
 @section('subtitle'){{ $students->total() }} {{ Str::plural('student', $students->total()) }} shown @endsection
 @section('actions')
     @if (auth()->user()->role->canManageRecords())
-        <a href="{{ route('students.create') }}" class="btn pri">Add student</a>
+        <a data-modal href="{{ route('students.create') }}" class="btn pri">Add student</a>
         <a href="{{ route('bulk.index') }}" class="btn">Bulk upload</a>
     @endif
 @endsection
@@ -41,11 +41,11 @@
             </tr></thead>
             <tbody>
             @forelse ($students as $s)
-                <tr>
-                    <td data-l="Student"><a href="{{ route('students.show', $s) }}" class="who2" style="text-decoration:none;color:inherit"><x-av :student="$s" />{{ $s->full_name }}</a></td>
+                <tr data-href="{{ route('students.show', $s) }}" style="cursor:pointer">
+                    <td data-l="Student"><a data-drawer href="{{ route('students.show', $s) }}" class="who2" style="text-decoration:none;color:inherit"><x-av :student="$s" />{{ $s->full_name }}</a></td>
                     <td data-l="ID">{{ $s->student_code }}</td>
                     <td data-l="Class">{{ $s->class_name ?? '—' }}</td>
-                    <td data-l="Family ID"><a href="{{ route('families.show', $s->family) }}" class="tag">{{ $s->family->code }}</a></td>
+                    <td data-l="Family ID"><a data-drawer href="{{ route('families.show', $s->family) }}" class="tag">{{ $s->family->code }}</a></td>
                     <td data-l="Allergy">@if ($s->allergies)<span class="pill p-warn">{{ Str::limit($s->allergies, 24) }}</span>@endif</td>
                     @if ($money)<td class="num {{ $s->balance < 0 ? 'neg' : '' }}" data-l="Balance">@money($s->balance)</td>@endif
                     <td data-l="Status">
