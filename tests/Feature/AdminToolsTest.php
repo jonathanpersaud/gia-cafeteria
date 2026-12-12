@@ -95,18 +95,42 @@ class AdminToolsTest extends TestCase
 
     public function test_settings_override_config_and_are_logged(): void
     {
-        $this->actingAs($this->admin)->put(route('settings.update'), [
-            'low_balance_alert' => 2500, 'mail_daily_limit' => 200, 'mail_reserve' => 50, 'weekly_summaries' => '0',
+        $this->actingAs($this->admin)->put(route('settings.update'), ['section' => 'balances', 'low_balance_alert' => 2500])
+            ->assertRedirect(route('settings.edit', ['tab' => 'balances']));
+        $this->put(route('settings.update'), [
+            'section' => 'email', 'mail_daily_limit' => 200, 'mail_reserve' => 50, 'weekly_summaries' => '0', 'weekly_day' => 6, 'weekly_time' => '17:00',
         ])->assertSessionHasNoErrors();
 
-        config(['cafeteria.low_balance_alert' => 1]);
+        config(['cafeteria.low_balance_alert' => 1, 'cafeteria.weekly_day' => 1]);
         Setting::applyToConfig();
         $this->assertSame(2500, config('cafeteria.low_balance_alert'));
         $this->assertFalse(config('cafeteria.weekly_summaries'));
+        $this->assertSame(6, config('cafeteria.weekly_day'));
+        $this->assertSame('17:00', config('cafeteria.weekly_time'));
         $this->assertSame('settings.updated', AuditLog::latest('id')->first()->action);
 
-        $this->actingAs($this->admin)->put(route('settings.update'), ['low_balance_alert' => 1, 'mail_daily_limit' => 10, 'mail_reserve' => 20])
+        $this->put(route('settings.update'), ['section' => 'email', 'mail_daily_limit' => 10, 'mail_reserve' => 20, 'weekly_day' => 1, 'weekly_time' => '06:30'])
             ->assertSessionHasErrors('mail_reserve');
+        $this->put(route('settings.update'), ['section' => 'email', 'mail_daily_limit' => 10, 'mail_reserve' => 2, 'weekly_day' => 9, 'weekly_time' => '25:00'])
+            ->assertSessionHasErrors(['weekly_day', 'weekly_time']);
+
+        foreach (['balances', 'email', 'smtp'] as $tab) {
+            $this->get(route('settings.edit', ['tab' => $tab]))->assertOk();
+        }
+    }
+
+    public function test_weekly_summary_week_follows_the_chosen_send_day(): void
+    {
+        $summaries = app(WeeklySummaries::class);
+        $wed = CarbonImmutable::parse('2026-12-09 08:00', config('app.timezone')); // a Wednesday
+
+        config(['cafeteria.weekly_day' => 1]); // Monday: the week before
+        $this->assertSame('2026-11-30', $summaries->weekStart($wed)->toDateString());
+        config(['cafeteria.weekly_day' => 5]); // Friday, not reached yet this week: still last cycle
+        $this->assertSame('2026-11-23', $summaries->weekStart($wed)->toDateString());
+        config(['cafeteria.weekly_day' => 6]); // Saturday: that week itself
+        $this->assertSame('2026-11-30', $summaries->weekStart($wed)->toDateString());
+        $this->assertSame('2026-12-07', $summaries->weekStart($wed->addDays(3))->toDateString());
     }
 
     public function test_weekly_summaries_respect_budget_and_surname_order(): void
