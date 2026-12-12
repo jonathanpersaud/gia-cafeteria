@@ -29,18 +29,18 @@
         <form method="GET" class="row" style="align-items:flex-end;gap:12px">
             <label class="f" style="flex:1 1 220px">Search<input class="i" type="search" name="q" value="{{ request('q') }}" placeholder="Name or email"></label>
             <label class="f" style="width:200px">Role
-                <select class="i" name="role" onchange="this.form.submit()">
+                <select class="i" name="role">
                     <option value="">All roles</option>
                     @foreach ($roles as $r)<option value="{{ $r->value }}" @selected(request('role') === $r->value)>{{ $r->label() }}</option>@endforeach
                 </select>
             </label>
             <label class="f" style="width:200px">Vendor
-                <select class="i" name="vendor" onchange="this.form.submit()">
+                <select class="i" name="vendor">
                     <option value="">All</option>
                     @foreach ($vendors as $v)<option value="{{ $v->id }}" @selected(request('vendor') == $v->id)>{{ $v->name }}</option>@endforeach
                 </select>
             </label>
-            <label class="row small" style="min-height:44px"><input type="checkbox" name="inactive" value="1" @checked(request()->boolean('inactive')) onchange="this.form.submit()"> Show deactivated</label>
+            <label class="row small" style="min-height:44px"><input type="checkbox" name="inactive" value="1" @checked(request()->boolean('inactive'))> Show deactivated</label>
         </form>
         <div class="scroll" style="margin-top:10px"><table class="stack">
             <thead><tr><th>Name</th><th>Role</th><th>Signs in with</th><th>Vendor</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>

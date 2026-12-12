@@ -36,9 +36,7 @@
                     <label>Email
                         <input type="email" name="guardians[{{ $i }}][email]" value="{{ old("guardians.$i.email", $g?->email) }}" maxlength="255" @required($i === 0)>
                     </label>
-                    <label>Phone
-                        <input type="tel" name="guardians[{{ $i }}][phone]" value="{{ old("guardians.$i.phone", $g?->phone) }}" placeholder="+592 600 1234">
-                    </label>
+                    <x-phone-input :name="'guardians['.$i.'][phone]'" :value="old('guardians.'.$i.'.phone', $g?->phone)" />
                 </div>
                 @error("guardians.$i.email")<p class="error">{{ $message }}</p>@enderror
                 @error("guardians.$i.phone")<p class="error">{{ $message }}</p>@enderror

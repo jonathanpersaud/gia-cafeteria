@@ -24,4 +24,7 @@ return [
 
     // Prefix for student barcode IDs, e.g. GIA-1017.
     'student_code_prefix' => env('CAFETERIA_STUDENT_CODE_PREFIX', 'GIA-'),
+
+    // Classes offered in the Add / Edit student dropdown (as in the prototype).
+    'classes' => ['Nursery', 'Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
 ];

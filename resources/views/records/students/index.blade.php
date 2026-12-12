@@ -16,7 +16,7 @@
                     <input class="i" type="search" name="q" value="{{ request('q') }}" placeholder="Name, student ID or family ID" aria-label="Search students">
                 </label>
                 <label class="f" style="width:200px">Class
-                    <select class="i" name="class" onchange="this.form.submit()">
+                    <select class="i" name="class">
                         <option value="">All</option>
                         @foreach ($classes as $c)
                             <option value="{{ $c }}" @selected(request('class') === $c)>{{ $c }}</option>

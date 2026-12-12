@@ -10,7 +10,10 @@
                     <h3 style="font-size:20px">{{ $v->name }} @unless ($v->is_active)<span class="pill p-bad">Inactive</span>@endunless</h3>
                     <p class="muted small" style="margin:2px 0 0">Started {{ $v->started_on?->format('j F Y') ?? '—' }}@if ($v->started_on) · {{ $v->started_on->diffForHumans(['parts' => 2, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]) }}@endif</p>
                 </div>
-                <a data-modal href="{{ route('admin.vendors.edit', $v) }}" class="btn">Edit</a>
+                <div class="row">
+                    @if ($v->is_active)<a data-modal href="{{ route('admin.users.create', ['vendor' => $v->id]) }}" class="btn pri">Add user</a>@endif
+                    <a data-modal href="{{ route('admin.vendors.edit', $v) }}" class="btn">Edit</a>
+                </div>
             </div>
             <div class="grid g2" style="margin-top:14px">
                 <dl class="meta" style="margin:0">

@@ -54,7 +54,7 @@ class CounterSaleTest extends TestCase
         $this->get('/counter')->assertOk()
             ->assertSee('Maya Persaud')
             ->assertSee('PERSAUD-F01')
-            ->assertSee('Peanuts')
+            ->assertSee('ALLERGY')->assertDontSee('Peanuts')
             ->assertSee('G$4,000')
             ->assertSee('1 sibling · tap a name to add')
             ->assertSee('Dev');

@@ -361,3 +361,36 @@ form[data-confirm] .confirm-only{display:none}.modal .confirm-only{display:grid;
 .modal .form,.modal .panel,.drawer .form{max-width:none}
 .modal .panel-body > .panel,.modal .panel-body > form.panel{border:0;padding:0;margin:0}
 .lbl .lbl-fam{font-size:11px}.drawer .stu{margin-top:4px}
+/* Counter: everything fits on a tablet or PC screen without scrolling */
+main.compact{padding:14px max(1.6vw,12px) 14px;max-width:none}
+main.compact .card{padding:14px}
+main.compact .pos{gap:14px;align-items:start}
+main.compact .pos .card + .card{margin-top:12px!important}
+main.compact .photo{width:88px;height:100px;font-size:30px}
+main.compact .stu h2{font-size:21px!important}
+main.compact .bal{font-size:clamp(26px,3vw,34px)}
+main.compact .qgrid{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px!important}
+main.compact .qbtn{min-height:58px;font-size:14.5px;padding:6px}
+main.compact .keys{grid-template-columns:repeat(4,1fr);gap:6px}
+main.compact .keys button{min-height:46px;font-size:18px}
+main.compact h3{font-size:15px}
+main.compact .cart{max-height:22vh;overflow:auto}
+main.compact .confirm{min-height:56px}
+main.compact table td{padding:6px 8px}
+@media (max-width:820px){main.compact .pos{grid-template-columns:1fr}}
+main.compact .confirm{width:100%}
+@media (max-height:780px){main.compact .counter-recent{display:none}}
+.shell:has(main.compact){min-height:calc(100vh - 67px)}
+/* Every field and button matches the counter's Scan badge field */
+main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]),main select,main textarea,.modal input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),.modal select,.modal textarea{border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);width:100%;max-width:100%}
+main textarea,.modal textarea{min-height:80px}
+main input:focus,main select:focus,main textarea:focus,.modal input:focus,.modal select:focus,.modal textarea:focus{outline:3px solid var(--green);outline-offset:1px;border-color:var(--green)}
+main .row input:not([type=checkbox]):not([type=radio]),main .filters input,main .filters select,main .scan input{width:auto;flex:1 1 160px}
+main .phone select{width:auto!important;flex:none}
+main input[type=file],.modal input[type=file]{font:inherit;font-size:14px}
+main input[type=file]::file-selector-button,.modal input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 16px;min-height:44px;font:inherit;font-weight:600;margin-right:10px;cursor:pointer}
+main button.btn,main a.btn,.modal .btn{min-height:44px;border-radius:10px;font-weight:600}
+main .btn--small{min-height:34px}
+.phone .row select{max-width:46%;flex:none}
+.phone .row input{flex:1 1 auto!important;width:auto!important;min-width:0}
+.drawer{width:min(720px,100%)}
