@@ -56,7 +56,7 @@ class CounterSaleTest extends TestCase
             ->assertSee('PERSAUD-F01')
             ->assertSee('ALLERGY')->assertDontSee('Peanuts')
             ->assertSee('G$4,000')
-            ->assertSee('1 sibling · tap a name to add')
+            ->assertSee('Add sibling Dev to this sale')
             ->assertSee('Dev');
     }
 
@@ -90,7 +90,7 @@ class CounterSaleTest extends TestCase
         $this->post('/counter/add', ['label' => 'Juice', 'amount' => 400]);
         $this->post('/counter/add', ['item_id' => $this->lunch->id]);
 
-        $this->get('/counter')->assertSee('Confirm G$3,400 for 2 children');
+        $this->get('/counter')->assertSee('Confirm G$3,400 · 2 children');
 
         $this->post('/counter/confirm');
 
