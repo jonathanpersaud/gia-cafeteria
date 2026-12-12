@@ -5,6 +5,7 @@
     @if ($role->canManageRecords())
         @php($withdrawn = $student->status->value === 'withdrawn')
         @php($archived = $student->status->value === 'archived')
+        <a data-modal href="{{ route('students.create', ['family' => $student->family_id]) }}" class="btn pri">Add sibling</a>
         <a data-modal href="{{ route('students.edit', $student) }}" class="btn">Edit</a>
         <form method="POST" action="{{ route('students.withdraw', $student) }}" class="inline"
               data-confirm="{{ $withdrawn ? 'Reinstate' : 'Withdraw' }} {{ $student->full_name }}?"
@@ -38,7 +39,7 @@
                 <form method="POST" action="{{ route('students.photo.store', $student) }}" enctype="multipart/form-data" class="grid" style="gap:6px;margin-top:8px;width:140px">
                     @csrf
                     <label class="btn" style="min-height:40px;padding:6px 10px;font-size:13.5px">{{ $student->photo_path ? 'Change photo' : 'Upload photo' }}
-                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" onchange="this.form.submit()">
+                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only">
                     </label>
                 </form>
                 @if ($student->photo_path)
@@ -51,7 +52,7 @@
         </div>
         <div>
             <h2>{{ $student->full_name }}</h2>
-            <p class="muted">{{ $student->student_code }}@if ($student->class_name) · {{ $student->class_name }}@endif · Family {{ $student->family->code }}@unless ($student->sticker_issued_at) · No sticker yet @endunless</p>
+            <p class="muted">{{ $student->student_code }}@if ($student->class_name) · {{ $student->class_name }}@endif · <a data-drawer href="{{ route('families.show', $student->family) }}">Family {{ $student->family->code }}</a>@unless ($student->sticker_issued_at) · No sticker yet @endunless</p>
             @if ($money)
                 <div class="bal {{ $student->balance < 0 ? 'neg' : '' }}">@money($student->balance)</div>
             @endif
@@ -110,7 +111,7 @@
     <div class="card" style="margin-top:14px">
         @php($siblings = $student->family->students->where('id', '!=', $student->id))
         <div class="row" style="justify-content:space-between">
-            <h3>Family ID {{ $student->family->code }}</h3>
+            <h3>Family ID <a data-drawer href="{{ route('families.show', $student->family) }}">{{ $student->family->code }}</a></h3>
             <a data-drawer href="{{ route('families.show', $student->family) }}" class="btn">View family profile</a>
         </div>
         <p class="small muted">Siblings: @forelse ($siblings as $sib)<a data-drawer href="{{ route('students.show', $sib) }}">{{ $sib->full_name }}</a>@if (! $loop->last), @endif @empty none @endforelse</p>

@@ -48,12 +48,16 @@ class UserController extends Controller
         ]);
     }
 
-    public function create(): View
+    /** ?vendor=ID (from the Vendors page) limits the form to that vendor's managers and counter staff. */
+    public function create(Request $request): View
     {
+        $vendor = $request->filled('vendor') ? Vendor::where('is_active', true)->find($request->integer('vendor')) : null;
+
         return view('admin.users.form', [
-            'user' => new User(['role' => Role::CounterStaff, 'is_active' => true]),
-            'roles' => Role::cases(),
+            'user' => new User(['role' => $vendor ? Role::VendorManager : Role::CounterStaff, 'is_active' => true, 'vendor_id' => $vendor?->id]),
+            'roles' => $vendor ? array_values(array_filter(Role::cases(), fn (Role $r) => $r->isVendorRole())) : Role::cases(),
             'vendors' => Vendor::where('is_active', true)->orderBy('name')->get(),
+            'forVendor' => $vendor,
         ]);
     }
 

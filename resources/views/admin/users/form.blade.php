@@ -1,7 +1,8 @@
 @extends('layouts.app')
-@section('title', $user->exists ? 'Edit '.$user->name : 'Add user')
+@section('title', $user->exists ? 'Edit '.$user->name : (($forVendor ?? null) ? 'Add user to '.$forVendor->name : 'Add user'))
+@if ($forVendor ?? null)@section('subtitle', 'A vendor manager runs top-ups, holds and cash-up; counter staff serve students with a PIN.')@endif
 @section('content')
-    <p><a href="{{ route('admin.users.index') }}">← Vendors &amp; users</a></p>
+    <p><a href="{{ route('admin.users.index') }}">← Users</a></p>
 
     <form method="POST" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" class="panel form narrow" id="user-form">
         @csrf

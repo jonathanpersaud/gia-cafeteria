@@ -8,7 +8,7 @@
         @error('name')<p class="ferr">{{ $message }}</p>@enderror
         <div class="grid g2" style="gap:12px">
             <label class="f">Contact person<input class="i" name="contact_name" value="{{ old('contact_name', $vendor->contact_name) }}" required maxlength="255"></label>
-            <label class="f">Phone number<input class="i" name="contact_phone" value="{{ old('contact_phone', $vendor->contact_phone) }}" required placeholder="+592 600 0000"></label>
+            <x-phone-input name="contact_phone" :value="old('contact_phone', $vendor->contact_phone)" label="Phone number" required />
         </div>
         @error('contact_name')<p class="ferr">{{ $message }}</p>@enderror
         @error('contact_phone')<p class="ferr">{{ $message }}</p>@enderror

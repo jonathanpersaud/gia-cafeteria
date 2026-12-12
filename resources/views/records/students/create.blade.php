@@ -20,7 +20,7 @@
 
         <div class="form-row form-row--even">
             <label>Class <span class="muted small">(optional)</span>
-                <input type="text" name="class_name" value="{{ old('class_name') }}" maxlength="32" placeholder="e.g. Grade 4B">
+                <x-class-select :value="old('class_name')" />
             </label>
             <label>Photo <span class="muted small">(optional)</span>
                 <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
@@ -70,9 +70,7 @@
                 <label>Guardian email
                     <input type="email" name="guardian_email" value="{{ old('guardian_email') }}" maxlength="255">
                 </label>
-                <label>Phone <span class="muted small">(optional)</span>
-                    <input type="tel" name="guardian_phone" value="{{ old('guardian_phone') }}" placeholder="+592 600 1234">
-                </label>
+                <x-phone-input name="guardian_phone" :value="old('guardian_phone')" label="Mobile / WhatsApp (optional)" />
             </div>
             @error('guardian_email')<p class="error">{{ $message }}</p>@enderror
             @error('guardian_phone')<p class="error">{{ $message }}</p>@enderror

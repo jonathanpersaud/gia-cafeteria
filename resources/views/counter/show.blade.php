@@ -1,25 +1,25 @@
 @extends('layouts.app')
 @section('title', 'Counter')
-@section('heading', 'Main counter')
-@section('subtitle'){{ auth()->user()->name }} · {{ auth()->user()->vendor?->name }}@endsection
+@section('compact', '1')
 @section('content')
     @error('sale')<p class="notice err">{{ $message }}</p>@enderror
     <div class="pos">
         <div>
             <div class="card">
-                <label class="f" for="scan">Scan badge</label>
+                <div class="row" style="justify-content:space-between">
+                    <label class="f" for="scan">Scan badge</label>
+                    <span class="small muted">My shift: {{ $shift->n }} {{ Str::plural('sale', $shift->n) }} · @money($shift->total)</span>
+                </div>
                 <form method="POST" action="{{ route('counter.start') }}" class="scan" style="margin-top:6px">
                     @csrf
                     <input class="i" id="scan" name="code" autocomplete="off" placeholder="Scan or type ID, e.g. GIA-1006" @if (! $lastSale) autofocus @endif>
                     <button class="btn pri" type="submit">Go</button>
                 </form>
-                <form method="GET" action="{{ route('counter.home') }}">
-                    <label class="f" style="margin-top:12px">No sticker? Search by name
-                        <input class="i" name="q" value="{{ request('q') }}" placeholder="e.g. Maya" autocomplete="off">
-                    </label>
+                <form method="GET" action="{{ route('counter.home') }}" class="scan" style="margin-top:8px">
+                    <input class="i" type="search" name="q" value="{{ request('q') }}" placeholder="No sticker? Search by name, e.g. Maya" autocomplete="off" aria-label="Search by name">
                 </form>
                 @if (request()->filled('q') && ! $active)
-                    <div style="margin-top:10px">
+                    <div class="list" style="margin-top:8px;max-height:240px;overflow:auto">
                         @forelse ($results as $r)
                             <form method="POST" action="{{ route('counter.start') }}">
                                 @csrf
@@ -49,7 +49,8 @@
                         </div>
                     </div>
                     <div class="grid" style="margin-top:14px;gap:8px">
-                        @if ($active->allergies)<p class="band b-all" style="margin:0"><b>Allergy:</b> {{ $active->allergies }}</p>@endif
+                        {{-- Counter staff only need to know there is an allergy; details stay with the clinic. --}}
+                        @if ($active->allergies)<p class="band b-all" style="margin:0;font-size:18px;letter-spacing:.06em;text-align:center"><b>ALLERGY</b></p>@endif
                         @if ($active->food_preference)<p class="band b-pref" style="margin:0"><b>Preference:</b> {{ $active->food_preference }}</p>@endif
                         @if ($active->isOnHold())<p class="band b-hold" style="margin:0"><b>On hold:</b> {{ $active->hold_reason }}. No sales until the manager releases it.</p>@endif
                     </div>
@@ -72,12 +73,12 @@
                         @endif
                     </div>
                     @if ($recent->isNotEmpty())
-                        <h3 style="margin-top:14px">Recent</h3>
+                        <div class="counter-recent"><h3 style="margin-top:12px">Recent</h3>
                         <table><tbody>
-                            @foreach ($recent as $e)
+                            @foreach ($recent->take(3) as $e)
                                 <tr><td class="small">{{ $e->created_at->format('j M g:i A') }}</td><td class="small">{{ $e->activityLabel() }}</td><td class="num small {{ $e->amount > 0 ? 'posv' : '' }}">@money(abs($e->amount))</td></tr>
                             @endforeach
-                        </tbody></table>
+                        </tbody></table></div>
                     @endif
                 @endif
             </div>
@@ -95,14 +96,13 @@
                         </form>
                     @endforeach
                 </div>
-                <h3 style="margin-top:14px">Custom amount</h3>
+                <div class="row" style="justify-content:space-between;margin-top:12px"><h3>Custom amount</h3><output class="num" id="customOut" style="font-size:22px;font-weight:800">G$0</output></div>
                 <form method="POST" action="{{ route('counter.add') }}" id="customForm">
                     @csrf
                     <input type="hidden" name="amount" id="customAmount">
                     <input type="hidden" name="label" value="Custom">
-                    <div class="row" style="margin:8px 0"><output class="i num" id="customOut" style="flex:1;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:flex-end">G$0</output></div>
                     <div class="keys">
-                        @foreach (['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'] as $k)
+                        @foreach (['7', '8', '9', '⌫', '4', '5', '6', '00', '1', '2', '3', '0'] as $k)
                             <button type="button" data-key="{{ $k }}" aria-label="{{ $k === '⌫' ? 'Delete' : $k }}" @disabled(! $active || $active->isOnHold())>{{ $k }}</button>
                         @endforeach
                     </div>
@@ -133,18 +133,17 @@
                         @endforeach
                     </ul>
                 @endif
-                <form method="POST" action="{{ route('counter.confirm') }}">
+                <div class="row" style="margin-top:12px;flex-wrap:nowrap">
+                @if ($active)
+                    <form method="POST" action="{{ route('counter.next') }}" style="flex:none">@csrf<button type="submit" class="btn" style="min-height:56px">Cancel</button></form>
+                @endif
+                <form method="POST" action="{{ route('counter.confirm') }}" style="flex:1">
                     @csrf
-                    <button type="submit" class="btn pri confirm" style="margin-top:12px" @disabled($cart->total() === 0)>
+                    <button type="submit" class="btn pri confirm" @disabled($cart->total() === 0)>
                         {{ $cart->total() ? 'Confirm '.\App\Support\Money::format($cart->total()).($cart->childCount() > 1 ? ' for '.$cart->childCount().' children' : '') : 'Confirm sale' }}
                     </button>
                 </form>
-                @if ($active)
-                    <form method="POST" action="{{ route('counter.next') }}" style="text-align:center;margin-top:8px">@csrf<button type="submit" class="link small">Cancel sale</button></form>
-                @endif
-            </div>
-            <div class="card" style="margin-top:16px"><h3>My shift</h3>
-                <p class="row" style="justify-content:space-between"><span>{{ $shift->n }} {{ Str::plural('sale', $shift->n) }} today</span><b>@money($shift->total)</b></p>
+                </div>
             </div>
         </div>
     </div>
@@ -157,7 +156,7 @@
                 <table style="margin-top:10px"><thead><tr><th>Child</th><th>Class</th><th>Allergies / preferences</th><th class="num">Balance</th></tr></thead><tbody>
                     @foreach ($family->students as $kid)
                         <tr><td><b>{{ $kid->full_name }}</b></td><td>{{ $kid->class_name }}</td>
-                            <td class="small">{{ collect([$kid->allergies ? 'Allergy: '.$kid->allergies : null, $kid->food_preference])->filter()->implode(' · ') ?: '—' }}</td>
+                            <td class="small">@if ($kid->allergies)<span class="pill p-bad">Allergy</span> @endif{{ $kid->food_preference ?: ($kid->allergies ? '' : '—') }}</td>
                             <td class="num {{ $kid->balance < 0 ? 'neg' : '' }}">@money($kid->balance)</td></tr>
                     @endforeach
                 </tbody></table>

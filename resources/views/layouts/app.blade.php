@@ -28,7 +28,8 @@
             @include('layouts.nav', ['role' => $user->role])
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="nav so">Sign out</button></form>
         </nav>
-        <main id="main">
+        <main id="main" @hasSection('compact') class="compact" @endif>
+            @hasSection('compact') @else
             <div class="head">
                 <div>
                     <h1>@hasSection('heading') @yield('heading') @else @yield('title', 'Dashboard') @endif</h1>
@@ -36,10 +37,12 @@
                 </div>
                 <div class="row">@yield('actions')</div>
             </div>
+            @endif
             @if (session('status') && ! request()->routeIs('admin.users.*', 'counter.*'))<p class="notice" role="status">{{ session('status') }}</p>@endif
             @yield('content')
         </main>
     </div>
+    <script src="{{ asset('js/ui.js') }}?v={{ filemtime(public_path('js/ui.js')) }}" defer></script>
     <script src="{{ asset('js/panels.js') }}?v={{ filemtime(public_path('js/panels.js')) }}" defer></script>
     @stack('scripts')
 </body>

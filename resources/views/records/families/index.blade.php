@@ -5,7 +5,7 @@
         <form method="GET" action="{{ route('families.index') }}" class="filters">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Family ID, surname, guardian or email" aria-label="Search families">
             <label>Show
-                <select name="show" onchange="this.form.submit()">
+                <select name="show">
                     <option value="">Current</option>
                     <option value="archived" @selected($archived)>Archived</option>
                 </select>
