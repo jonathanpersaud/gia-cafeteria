@@ -27,4 +27,9 @@ return [
 
     // Classes offered in the Add / Edit student dropdown (as in the prototype).
     'classes' => ['Nursery', 'Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
+
+    // Weekly summary: first send day (1 = Monday … 7 = Sunday) and time. Sending continues
+    // each following day at the same time until every family has had it (daily email limit).
+    'weekly_day' => (int) env('CAFETERIA_WEEKLY_DAY', 1),
+    'weekly_time' => env('CAFETERIA_WEEKLY_TIME', '06:30'),
 ];

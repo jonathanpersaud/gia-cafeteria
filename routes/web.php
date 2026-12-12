@@ -103,6 +103,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/test-email', [SettingsController::class, 'testEmail'])->middleware('throttle:5,1')->name('settings.test-email');
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log');
     });
 
