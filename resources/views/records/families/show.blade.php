@@ -12,9 +12,11 @@
         </div>
         @if ($canManage)
             <div class="actions">
-                <a href="{{ route('students.create', ['family' => $family->id]) }}" class="btn btn--primary">Add child</a>
-                <a href="{{ route('families.edit', $family) }}" class="btn">Edit family</a>
-                <form method="POST" action="{{ route('families.archive', $family) }}">
+                <a data-modal href="{{ route('students.create', ['family' => $family->id]) }}" class="btn btn--primary">Add child</a>
+                <a data-modal href="{{ route('families.edit', $family) }}" class="btn">Edit family</a>
+                <form method="POST" action="{{ route('families.archive', $family) }}"
+                      data-confirm="{{ $family->isArchived() ? 'Restore' : 'Archive' }} family {{ $family->code }}?"
+                      data-confirm-text="{{ $family->isArchived() ? 'The family and its children show in lists again.' : 'The family is hidden from lists and its children cannot buy at the counter. History and balances are kept.' }}">
                     @csrf
                     <button type="submit" class="btn">{{ $family->isArchived() ? 'Restore' : 'Archive' }}</button>
                 </form>
@@ -26,7 +28,7 @@
         <section class="panel">
             <h2>Children</h2>
             @forelse ($family->students as $s)
-                <a href="{{ route('students.show', $s) }}" class="child-row">
+                <a data-drawer href="{{ route('students.show', $s) }}" class="child-row">
                     @include('records.students._photo', ['student' => $s])
                     <span class="child-row__name"><strong>{{ $s->full_name }}</strong><br><span class="muted small">{{ $s->student_code }}@if ($s->class_name) · {{ $s->class_name }}@endif @if ($s->status->value !== 'active') · {{ ucfirst($s->status->value) }}@endif</span></span>
                     @if ($money)<span @class(['num', 'is-negative' => $s->balance < 0])>@money($s->balance)</span>@endif
@@ -95,7 +97,8 @@
         <details class="danger-zone">
             <summary>Delete this family</summary>
             <p class="small">Only possible while the family has no children on record.</p>
-            <form method="POST" action="{{ route('families.destroy', $family) }}" onsubmit="return confirm(@js('Delete '.$family->code.'? This cannot be undone.'))">
+            <form method="POST" action="{{ route('families.destroy', $family) }}" data-danger
+                  data-confirm="Delete family {{ $family->code }}?" data-confirm-text="This cannot be undone.">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn btn--danger">Delete {{ $family->code }}</button>
             </form>

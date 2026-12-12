@@ -17,9 +17,10 @@
                         <span @class(['tag', 'tag--green' => $sale->voidRequest->status === 'approved', 'tag--red' => $sale->voidRequest->status === 'rejected'])>
                             Void {{ $sale->voidRequest->status }}</span>
                     @else
-                        <form method="POST" action="{{ route('counter.void-request', $sale) }}" class="inline-form">
+                        <form method="POST" action="{{ route('counter.void-request', $sale) }}" class="inline-form" novalidate
+                              data-confirm="Request a void" data-confirm-text="{{ $sale->item }} · @money(abs($sale->amount)) for {{ $sale->student->full_name }}. The vendor manager approves or rejects it.">
                             @csrf
-                            <input type="text" name="reason" required maxlength="255" placeholder="Why? e.g. rang up twice" aria-label="Reason">
+                            <label class="confirm-only">Reason<input type="text" name="reason" required maxlength="255" placeholder="Why? e.g. rang up twice"></label>
                             <button type="submit" class="btn">Request void</button>
                         </form>
                     @endif

@@ -9,7 +9,7 @@
         <div class="profile__main">
             <p class="profile__meta">
                 <span class="tag">{{ $student->student_code }}</span>
-                <a class="tag" href="{{ route('families.show', $student->family) }}">{{ $student->family->code }}</a>
+                <a data-drawer class="tag" href="{{ route('families.show', $student->family) }}">{{ $student->family->code }}</a>
                 @if ($student->class_name)<span class="tag">{{ $student->class_name }}</span>@endif
                 @if ($student->isOnHold())<span class="tag tag--red">On hold</span>@endif
                 @if ($student->status->value !== 'active')<span class="tag">{{ ucfirst($student->status->value) }}</span>@endif
@@ -22,10 +22,18 @@
         </div>
         @if ($role->canManageRecords())
             <div class="profile__actions">
-                <a href="{{ route('students.edit', $student) }}" class="btn">Edit</a>
-                <form method="POST" action="{{ route('students.archive', $student) }}">
+                <a data-modal href="{{ route('students.edit', $student) }}" class="btn">Edit</a>
+                <form method="POST" action="{{ route('students.archive', $student) }}"
+                      data-confirm="{{ $student->status->value === 'archived' ? 'Restore' : 'Archive' }} {{ $student->full_name }}?"
+                      data-confirm-text="{{ $student->status->value === 'archived' ? 'They will show in lists and can buy at the counter again.' : 'Archived students are hidden from lists and cannot buy at the counter. Their history and balance are kept, and you can restore them any time.' }}">
                     @csrf
                     <button type="submit" class="btn">{{ $student->status->value === 'archived' ? 'Restore' : 'Archive' }}</button>
+                </form>
+                <form method="POST" action="{{ route('students.destroy', $student) }}" data-danger
+                      data-confirm="Delete {{ $student->full_name }}?"
+                      data-confirm-text="Only for a record added by mistake. Deleting needs a zero balance; past sales stay in the history. This cannot be undone. To stop a student buying, archive instead.">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn danger">Delete</button>
                 </form>
             </div>
         @endif
@@ -69,7 +77,7 @@
             @php($siblings = $student->family->students->where('id', '!=', $student->id))
             @if ($siblings->isNotEmpty())
                 <p class="small"><strong>Siblings:</strong>
-                    @foreach ($siblings as $sib)<a href="{{ route('students.show', $sib) }}">{{ $sib->first_name }}</a>@if (! $loop->last), @endif @endforeach
+                    @foreach ($siblings as $sib)<a data-drawer href="{{ route('students.show', $sib) }}">{{ $sib->first_name }}</a>@if (! $loop->last), @endif @endforeach
                 </p>
             @endif
 
@@ -115,14 +123,4 @@
         </div>
     @endif
 
-    @if ($role->canManageRecords())
-        <details class="danger-zone">
-            <summary>Delete this student</summary>
-            <p class="small">Only for a record added by mistake. Deleting needs a zero balance; past sales stay in the history. To stop a student buying, archive instead.</p>
-            <form method="POST" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm(@js('Delete '.$student->full_name.'? This cannot be undone.'))">
-                @csrf @method('DELETE')
-                <button type="submit" class="btn btn--danger">Delete {{ $student->full_name }}</button>
-            </form>
-        </details>
-    @endif
 @endsection
