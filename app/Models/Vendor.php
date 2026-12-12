@@ -10,11 +10,11 @@ class Vendor extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'contact_name', 'contact_email', 'contact_phone', 'is_active'];
+    protected $fillable = ['name', 'contact_name', 'contact_email', 'contact_phone', 'address', 'started_on', 'is_active'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'started_on' => 'date'];
     }
 
     public function counters(): HasMany

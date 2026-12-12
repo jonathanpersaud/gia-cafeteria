@@ -23,14 +23,28 @@ class UserController extends Controller
     {
         $users = User::with('vendor')
             ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')))
+            ->when($request->filled('vendor'), fn ($q) => $q->where('vendor_id', $request->integer('vendor')))
+            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%'.$request->string('q').'%')->orWhere('email', 'like', '%'.$request->string('q').'%')))
             ->when(! $request->boolean('inactive'), fn ($q) => $q->where('is_active', true))
             ->orderBy('role')->orderBy('name')
             ->get();
+
+        $all = User::all(['id', 'role', 'is_active', 'last_login_at', 'vendor_id', 'must_change_password']);
+        $active = $all->where('is_active', true);
+        $today = now(config('app.timezone'))->startOfDay()->utc();
 
         return view('admin.users.index', [
             'users' => $users,
             'roles' => Role::cases(),
             'vendors' => Vendor::orderBy('name')->get(),
+            'stats' => [
+                'total' => $active->count(),
+                'byRole' => collect(Role::cases())->mapWithKeys(fn ($r) => [$r->value => $active->where('role', $r)->count()]),
+                'today' => $active->filter(fn ($u) => $u->last_login_at && $u->last_login_at->gte($today))->count(),
+                'never' => $active->whereNull('last_login_at')->count(),
+                'temporary' => $active->where('must_change_password', true)->count(),
+                'deactivated' => $all->where('is_active', false)->count(),
+            ],
         ]);
     }
 

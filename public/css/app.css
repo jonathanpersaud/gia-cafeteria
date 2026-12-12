@@ -360,3 +360,4 @@ form[data-confirm] .confirm-only{display:none}.modal .confirm-only{display:grid;
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .modal .form,.modal .panel,.drawer .form{max-width:none}
 .modal .panel-body > .panel,.modal .panel-body > form.panel{border:0;padding:0;margin:0}
+.lbl .lbl-fam{font-size:11px}.drawer .stu{margin-top:4px}

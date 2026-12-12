@@ -28,7 +28,7 @@
                         <input type="text" name="guardians[{{ $i }}][name]" value="{{ old("guardians.$i.name", $g?->name) }}" maxlength="255" @required($i === 0)>
                     </label>
                     <label>Relationship
-                        <input type="text" name="guardians[{{ $i }}][relationship]" value="{{ old("guardians.$i.relationship", $g?->relationship) }}" maxlength="64" placeholder="Mother, Father, Guardian…">
+                        <x-relationship-select :name="'guardians['.$i.'][relationship]'" :value="old('guardians.'.$i.'.relationship', $g?->relationship)" />
                     </label>
                 </div>
                 @error("guardians.$i.name")<p class="error">{{ $message }}</p>@enderror

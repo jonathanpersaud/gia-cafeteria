@@ -61,8 +61,8 @@
                 <label>Guardian name
                     <input type="text" name="guardian_name" value="{{ old('guardian_name') }}" maxlength="255">
                 </label>
-                <label>Relationship <span class="muted small">(optional)</span>
-                    <input type="text" name="guardian_relationship" value="{{ old('guardian_relationship') }}" maxlength="64" placeholder="Mother, Father, Guardian…">
+                <label>Relationship
+                    <x-relationship-select name="guardian_relationship" :value="old('guardian_relationship')" />
                 </label>
             </div>
             @error('guardian_name')<p class="error">{{ $message }}</p>@enderror

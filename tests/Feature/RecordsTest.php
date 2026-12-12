@@ -51,6 +51,22 @@ class RecordsTest extends TestCase
         app(LedgerService::class)->topUp([$this->maya->id => 4250], PaymentMethod::Cash, $this->manager);
     }
 
+    public function test_student_record_shows_the_barcode_label_and_can_be_withdrawn(): void
+    {
+        $this->actingAs($this->admin)->get("/students/{$this->maya->id}")->assertOk()
+            ->assertSee('Barcode label')->assertSee('aria-label="Barcode GIA-1017"', false)
+            ->assertSee('Not issued yet')->assertSee('Print label')->assertSee('Withdraw');
+
+        $this->post("/students/{$this->maya->id}/withdraw")->assertRedirect();
+        $this->assertSame(StudentStatus::Withdrawn, $this->maya->fresh()->status);
+        $this->post("/students/{$this->maya->id}/withdraw");
+        $this->assertSame(StudentStatus::Active, $this->maya->fresh()->status);
+
+        // The clinic sees the barcode too, but can't print sheets or withdraw.
+        $this->actingAs($this->clinic)->get("/students/{$this->maya->id}")->assertSee('Barcode label')->assertDontSee('Print label');
+        $this->post("/students/{$this->maya->id}/withdraw")->assertForbidden();
+    }
+
     public function test_clinic_sees_records_without_money(): void
     {
         $this->actingAs($this->clinic)->get(route('students.index'))
