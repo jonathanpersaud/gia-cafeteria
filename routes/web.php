@@ -59,6 +59,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
         Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
         Route::post('/students/{student}/archive', [StudentController::class, 'archive'])->name('students.archive');
+        Route::post('/students/{student}/withdraw', [StudentController::class, 'withdraw'])->name('students.withdraw');
         Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
         Route::get('/family-code', [StudentController::class, 'suggestFamilyCode'])->name('families.suggest-code');
         Route::get('/families/create', [FamilyController::class, 'create'])->name('families.create');
@@ -102,6 +103,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/test-email', [SettingsController::class, 'testEmail'])->middleware('throttle:5,1')->name('settings.test-email');
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log');
     });
 
@@ -113,7 +115,11 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+        Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
+        Route::get('/vendors/create', [VendorController::class, 'create'])->name('vendors.create');
         Route::post('/vendors', [VendorController::class, 'store'])->name('vendors.store');
+        Route::get('/vendors/{vendor}/edit', [VendorController::class, 'edit'])->name('vendors.edit');
+        Route::put('/vendors/{vendor}', [VendorController::class, 'update'])->name('vendors.update');
         Route::get('/access-log', [AccessLogController::class, 'index'])->name('access-log');
     });
 

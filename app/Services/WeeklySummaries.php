@@ -20,11 +20,31 @@ class WeeklySummaries
     public function __construct(private ParentNotifier $notifier) {}
 
     /** Monday of last week, in the school's time zone. */
+    /**
+     * The Monday of the week being summarised. Sending starts on the chosen day
+     * (Settings → Email) and carries on daily until every family has had it.
+     * A Monday–Friday send day summarises the week before; Saturday or Sunday
+     * summarises the school week just finished.
+     */
     public function weekStart(?CarbonImmutable $now = null): CarbonImmutable
     {
         $now ??= CarbonImmutable::now(config('app.timezone'));
+        $day = min(7, max(1, (int) config('cafeteria.weekly_day', 1)));
+        $cycle = $now->startOfWeek()->addDays($day - 1);
+        if ($now->isoWeekday() < $day) {
+            $cycle = $cycle->subWeek();
+        }
 
-        return $now->startOfWeek()->subWeek();
+        return $day >= 6 ? $cycle->startOfWeek() : $cycle->startOfWeek()->subWeek();
+    }
+
+    /** When the next batch starts, e.g. "Monday 6:30 am". */
+    public function scheduleLabel(): string
+    {
+        $day = CarbonImmutable::now()->startOfWeek()->addDays(min(7, max(1, (int) config('cafeteria.weekly_day', 1))) - 1)->format('l');
+        $time = CarbonImmutable::createFromFormat('H:i', (string) config('cafeteria.weekly_time', '06:30'))->format('g:i a');
+
+        return "{$day} {$time}";
     }
 
     public function reference(CarbonImmutable $weekStart): string

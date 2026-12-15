@@ -35,7 +35,7 @@
             @forelse ($entries as $e)
                 <tr>
                     <td class="nowrap">{{ $e->created_at->timezone(config('app.timezone'))->format('j M, g:i a') }}</td>
-                    <td>@if ($e->student && ! $e->student->trashed())<a href="{{ route('students.show', $e->student) }}">{{ $e->student->full_name }}</a>@else{{ $e->student?->full_name }}@endif
+                    <td>@if ($e->student && ! $e->student->trashed())<a data-drawer href="{{ route('students.show', $e->student) }}">{{ $e->student->full_name }}</a>@else{{ $e->student?->full_name }}@endif
                         <span class="muted small">{{ $e->student?->family?->code }}</span></td>
                     <td>{{ \Illuminate\Support\Str::headline($e->type->value) }}</td>
                     <td>{{ $e->item ?? $e->note }}@if ($e->method) <span class="muted small">{{ $e->method->label() }}</span>@endif</td>

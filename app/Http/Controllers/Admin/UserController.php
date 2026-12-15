@@ -23,23 +23,41 @@ class UserController extends Controller
     {
         $users = User::with('vendor')
             ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')))
+            ->when($request->filled('vendor'), fn ($q) => $q->where('vendor_id', $request->integer('vendor')))
+            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%'.$request->string('q').'%')->orWhere('email', 'like', '%'.$request->string('q').'%')))
             ->when(! $request->boolean('inactive'), fn ($q) => $q->where('is_active', true))
             ->orderBy('role')->orderBy('name')
             ->get();
+
+        $all = User::all(['id', 'role', 'is_active', 'last_login_at', 'vendor_id', 'must_change_password']);
+        $active = $all->where('is_active', true);
+        $today = now(config('app.timezone'))->startOfDay()->utc();
 
         return view('admin.users.index', [
             'users' => $users,
             'roles' => Role::cases(),
             'vendors' => Vendor::orderBy('name')->get(),
+            'stats' => [
+                'total' => $active->count(),
+                'byRole' => collect(Role::cases())->mapWithKeys(fn ($r) => [$r->value => $active->where('role', $r)->count()]),
+                'today' => $active->filter(fn ($u) => $u->last_login_at && $u->last_login_at->gte($today))->count(),
+                'never' => $active->whereNull('last_login_at')->count(),
+                'temporary' => $active->where('must_change_password', true)->count(),
+                'deactivated' => $all->where('is_active', false)->count(),
+            ],
         ]);
     }
 
-    public function create(): View
+    /** ?vendor=ID (from the Vendors page) limits the form to that vendor's managers and counter staff. */
+    public function create(Request $request): View
     {
+        $vendor = $request->filled('vendor') ? Vendor::where('is_active', true)->find($request->integer('vendor')) : null;
+
         return view('admin.users.form', [
-            'user' => new User(['role' => Role::CounterStaff, 'is_active' => true]),
-            'roles' => Role::cases(),
+            'user' => new User(['role' => $vendor ? Role::VendorManager : Role::CounterStaff, 'is_active' => true, 'vendor_id' => $vendor?->id]),
+            'roles' => $vendor ? array_values(array_filter(Role::cases(), fn (Role $r) => $r->isVendorRole())) : Role::cases(),
             'vendors' => Vendor::where('is_active', true)->orderBy('name')->get(),
+            'forVendor' => $vendor,
         ]);
     }
 

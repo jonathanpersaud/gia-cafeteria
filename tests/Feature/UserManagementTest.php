@@ -193,12 +193,34 @@ class UserManagementTest extends TestCase
         $this->assertFalse(Hash::check('password', $manager->fresh()->password));
     }
 
-    public function test_admin_adds_a_vendor(): void
+    public function test_admin_adds_a_vendor_with_business_details(): void
     {
-        $this->actingAs($this->admin)->post('/admin/vendors', ['name' => 'Juice Bar'])->assertRedirect('/admin/users');
+        $this->actingAs($this->admin)->post('/admin/vendors', ['name' => 'Juice Bar'])->assertSessionHasErrors(['contact_name', 'contact_phone', 'contact_email', 'address', 'started_on']);
+
+        $this->post('/admin/vendors', [
+            'name' => 'Juice Bar', 'contact_name' => 'Kim Ali', 'contact_phone' => '+592 600 1234',
+            'contact_email' => 'kim@juicebar.example', 'address' => '12 Main St, Georgetown', 'started_on' => '2026-09-01',
+        ])->assertRedirect('/admin/vendors');
 
         $vendor = Vendor::where('name', 'Juice Bar')->sole();
         $this->assertSame(1, $vendor->counters()->count());
+        $this->assertSame('2026-09-01', $vendor->started_on->format('Y-m-d'));
+        $this->get('/admin/vendors')->assertOk()->assertSee('12 Main St, Georgetown')->assertSee('Kim Ali');
+
+        $this->put("/admin/vendors/{$vendor->id}", [
+            'name' => 'Juice Bar GY', 'contact_name' => 'Kim Ali', 'contact_phone' => '+592 600 1234',
+            'contact_email' => 'kim@juicebar.example', 'address' => '12 Main St', 'started_on' => '2026-09-01', 'is_active' => '1',
+        ])->assertRedirect('/admin/vendors');
+        $this->assertSame('Juice Bar GY', $vendor->fresh()->name);
+    }
+
+    public function test_users_page_shows_the_employee_dashboard(): void
+    {
+        User::factory()->counterStaff('1234', $this->vendor)->create(['name' => 'Pat Counter']);
+
+        $this->actingAs($this->admin)->get('/admin/users')->assertOk()
+            ->assertSee('Active users')->assertSee('Signed in today')->assertSee('Pat Counter');
+        $this->get('/admin/users?role=counter_staff')->assertSee('Pat Counter')->assertDontSee($this->admin->email);
     }
 
     public function test_only_super_admin_manages_users(): void

@@ -46,5 +46,6 @@ Artisan::command('gia:weekly-summaries {--dry-run : Count what would be sent wit
     return 0;
 })->purpose('Send last week\'s summary to each family, within the daily email limit');
 
-// Runs every morning; each run sends what fits in the day's email budget until every family has had last week's summary.
-Schedule::command('gia:weekly-summaries')->dailyAt('06:30')->timezone(config('app.timezone'))->withoutOverlapping();
+// Runs daily at the time chosen in Settings → Email. From the chosen day, each run sends what fits
+// in the day's email budget until every family has had the summary.
+Schedule::command('gia:weekly-summaries')->dailyAt((string) config('cafeteria.weekly_time', '06:30'))->timezone(config('app.timezone'))->withoutOverlapping();

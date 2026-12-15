@@ -10,7 +10,7 @@
                 <dt>Type</dt><dd>{{ \App\Models\ParentMessage::LABELS[$message->type] ?? $message->type }}</dd>
                 <dt>Created</dt><dd>{{ $message->created_at->timezone(config('app.timezone'))->format('j M Y, g:i a') }}</dd>
                 <dt>Status</dt><dd>@if ($message->sent_at)<span class="tag tag--green">Sent</span>@else<span class="tag tag--red">Not sent</span>@endif</dd>
-                @if ($message->family)<dt>Family</dt><dd><a href="{{ route('families.show', $message->family) }}" class="tag">{{ $message->family->code }}</a></dd>@endif
+                @if ($message->family)<dt>Family</dt><dd><a data-drawer href="{{ route('families.show', $message->family) }}" class="tag">{{ $message->family->code }}</a></dd>@endif
                 @if ($students->isNotEmpty())<dt>About</dt><dd>{{ $students->pluck('full_name')->implode(', ') }}</dd>@endif
                 @if ($message->reference)<dt>Reference</dt><dd>{{ $message->reference }}</dd>@endif
             </dl>

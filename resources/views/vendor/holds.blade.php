@@ -34,11 +34,12 @@
     @if (request()->filled('q'))
         <div class="panel">
             @forelse ($results as $s)
-                <form method="POST" action="{{ route('vendor.holds.store', $s) }}" class="row-form">
+                <form method="POST" action="{{ route('vendor.holds.store', $s) }}" class="row-form" novalidate
+                      data-confirm="Put {{ $s->full_name }} on hold?" data-confirm-text="They can't buy at the counter until a manager releases the hold. The family is emailed now and again when it's released.">
                     @csrf
                     <div class="row-form__who"><strong>{{ $s->full_name }}</strong> <span class="tag">{{ $s->family->code }}</span>
                         <span @class(['muted', 'is-negative' => $s->balance < 0])>@money($s->balance)</span></div>
-                    <input type="text" name="reason" required maxlength="255" placeholder="Reason, e.g. Balance owed for 2 weeks" aria-label="Reason for hold">
+                    <label class="confirm-only">Reason<input type="text" name="reason" required maxlength="255" placeholder="e.g. Balance owed for 2 weeks"></label>
                     <button type="submit" class="btn btn--primary">Put on hold</button>
                 </form>
             @empty

@@ -19,7 +19,7 @@
 
         <div class="form-row form-row--even">
             <label>Class
-                <input type="text" name="class_name" value="{{ old('class_name', $student->class_name) }}" maxlength="32">
+                <x-class-select :value="old('class_name', $student->class_name)" />
             </label>
             <label>Status
                 <select name="status">

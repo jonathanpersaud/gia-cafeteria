@@ -28,7 +28,7 @@
                         <input type="text" name="guardians[{{ $i }}][name]" value="{{ old("guardians.$i.name", $g?->name) }}" maxlength="255" @required($i === 0)>
                     </label>
                     <label>Relationship
-                        <input type="text" name="guardians[{{ $i }}][relationship]" value="{{ old("guardians.$i.relationship", $g?->relationship) }}" maxlength="64" placeholder="Mother, Father, Guardian…">
+                        <x-relationship-select :name="'guardians['.$i.'][relationship]'" :value="old('guardians.'.$i.'.relationship', $g?->relationship)" />
                     </label>
                 </div>
                 @error("guardians.$i.name")<p class="error">{{ $message }}</p>@enderror
@@ -36,9 +36,7 @@
                     <label>Email
                         <input type="email" name="guardians[{{ $i }}][email]" value="{{ old("guardians.$i.email", $g?->email) }}" maxlength="255" @required($i === 0)>
                     </label>
-                    <label>Phone
-                        <input type="tel" name="guardians[{{ $i }}][phone]" value="{{ old("guardians.$i.phone", $g?->phone) }}" placeholder="+592 600 1234">
-                    </label>
+                    <x-phone-input :name="'guardians['.$i.'][phone]'" :value="old('guardians.'.$i.'.phone', $g?->phone)" />
                 </div>
                 @error("guardians.$i.email")<p class="error">{{ $message }}</p>@enderror
                 @error("guardians.$i.phone")<p class="error">{{ $message }}</p>@enderror
